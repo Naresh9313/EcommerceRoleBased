@@ -1,5 +1,5 @@
 # Full Stack Developer Internship
-## One-Day Task: Role-Based E-Commerce Platform
+## Task: Role-Based E-Commerce Platform
 
 ### Project Setup & Installation
 
@@ -59,6 +59,3 @@ Build a complete Role-Based E-Commerce Platform with Admin, Sales Person, and Us
 Create .env files in both frontend and backend directories and configure the required environment variables using .env.example.
 
 
-Create `.env` files in both frontend and backend directories and configure the required environment variables using `.env.example`.
-
-**Important:** Never upload real API keys, passwords, or secrets to GitHub.

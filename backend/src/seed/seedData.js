@@ -21,29 +21,29 @@ const seedData = async () => {
 
     const admin = await User.create({
       name: 'Naresh Prajapati',
-      email: 'admin@example.com',
-      password: 'Password@123',
+      email: 'admin@gmail.com',
+      password: 'admin@123',
       role: 'admin',
     });
 
     const sales1 = await User.create({
       name: 'Aarav Electronics Hub',
-      email: 'sales@example.com',
-      password: 'Password@123',
+      email: 'sales@gmail.com',
+      password: 'sales@123',
       role: 'salesperson',
     });
 
     const sales2 = await User.create({
       name: 'Priya Lifestyle Co.',
-      email: 'sales2@example.com',
-      password: 'Password@123',
+      email: 'sales2@gmail.com',
+      password: 'sales2@123',
       role: 'salesperson',
     });
 
     await User.create({
       name: 'Rohan Mehta',
-      email: 'user@example.com',
-      password: 'Password@123',
+      email: 'naresh@gmail.com',
+      password: 'naresh@123',
       role: 'user',
     });
 

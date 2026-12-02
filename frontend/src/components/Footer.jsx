@@ -109,14 +109,10 @@ const Footer = () => {
       </div>
 
       <div className="footer-bottom">
-        <span>
-          &copy; {new Date().getFullYear()} NareshPrajapati. All rights
-          reserved.
-        </span>
-        <span>
-          Built with React.js, Node.js, Express, MongoDB, Cloudinary &amp;
-          Razorpay
-        </span>
+        <p className="w-full text-center">
+  &copy; {new Date().getFullYear()} NareshPrajapati. All rights reserved.
+</p>
+      
       </div>
     </footer>
   );

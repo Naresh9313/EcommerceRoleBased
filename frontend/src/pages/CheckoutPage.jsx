@@ -133,7 +133,7 @@ const CheckoutPage = () => {
       </div>
 
       <h1 style={{ fontSize: '1.55rem', fontWeight: 800, marginBottom: 20 }}>
-        Secure Checkout (Razorpay Test Mode)
+        Secure Checkout 
       </h1>
 
       <div className="two-col-layout">

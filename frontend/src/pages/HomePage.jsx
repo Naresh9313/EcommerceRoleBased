@@ -48,14 +48,14 @@ const DEFAULT_CATEGORIES = [
 ];
 
 const CATEGORY_TILES = [
-  { label: 'All Items', value: 'All', icon: Tag },
-  { label: 'Electronics', value: 'Electronics', icon: Laptop },
-  { label: 'Fashion', value: 'Fashion', icon: Shirt },
-  { label: 'Accessories', value: 'Accessories', icon: Watch },
-  { label: 'Home & Living', value: 'Home & Living', icon: Coffee },
-  { label: 'Sports', value: 'Sports', icon: Dumbbell },
-  { label: 'Beauty', value: 'Beauty', icon: Sparkles },
-  { label: 'Books', value: 'Books', icon: BookOpen },
+  { label: 'All Deals', value: 'All', icon: Tag, bg: '#fff9e6', color: '#ca8a04' },
+  { label: 'Electronics', value: 'Electronics', icon: Laptop, bg: '#eff6ff', color: '#2563eb' },
+  { label: 'Fashion', value: 'Fashion', icon: Shirt, bg: '#fdf2f8', color: '#db2777' },
+  { label: 'Accessories', value: 'Accessories', icon: Watch, bg: '#f5f3ff', color: '#7c3aed' },
+  { label: 'Home & Living', value: 'Home & Living', icon: Coffee, bg: '#ecfdf5', color: '#0c831f' },
+  { label: 'Sports', value: 'Sports', icon: Dumbbell, bg: '#fff7ed', color: '#ea580c' },
+  { label: 'Beauty', value: 'Beauty', icon: Sparkles, bg: '#fef2f2', color: '#e11d48' },
+  { label: 'Books', value: 'Books', icon: BookOpen, bg: '#f0fdfa', color: '#0d9488' },
 ];
 
 const COLLECTIONS = [
@@ -324,14 +324,14 @@ const HomePage = () => {
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
               <button
                 type="button"
-                className="btn btn-primary"
+                className="btn btn-navy"
                 onClick={() =>
                   document
                     .getElementById('catalog-section')
                     ?.scrollIntoView({ behavior: 'smooth' })
                 }
               >
-                Explore Catalog
+                Shop Deals Now
                 <ArrowRight size={16} />
               </button>
               {canAddProduct && (
@@ -431,8 +431,15 @@ const HomePage = () => {
                 className={`cat-tile-btn ${active ? 'active' : ''}`}
                 onClick={() => updateParam('category', tile.value)}
               >
-                <div className="cat-icon-circle">
-                  <IconComp size={21} />
+                <div
+                  className="cat-icon-circle"
+                  style={
+                    active
+                      ? { background: '#0c831f', color: '#ffffff' }
+                      : { background: tile.bg, color: tile.color }
+                  }
+                >
+                  <IconComp size={22} />
                 </div>
                 <span style={{ fontSize: '0.78rem', fontWeight: 700 }}>
                   {tile.label}

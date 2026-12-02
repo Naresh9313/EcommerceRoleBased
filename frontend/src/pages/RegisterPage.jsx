@@ -37,19 +37,21 @@ const RegisterPage = () => {
     <div className="card auth-split">
       <div className="auth-banner">
         <div>
-          <div className="brand" style={{ marginBottom: 20 }}>
-            <div className="brand-logo-box">
+          <div className="np-brand" style={{ marginBottom: 20 }}>
+            <div className="np-logo-mark">
               <ShoppingBag size={20} strokeWidth={2.5} />
             </div>
             <div className="brand-text-wrap">
-              <span className="brand-name">NareshPrajapati</span>
-              <span className="brand-tag">Official Store</span>
+              <span className="np-brand-name">
+                Naresh<span>Prajapati</span>
+              </span>
+              <span className="np-brand-sub">Smart Express Store</span>
             </div>
           </div>
           <h2 style={{ fontSize: '1.55rem', fontWeight: 800, marginBottom: 10 }}>
             Join NareshPrajapati Today
           </h2>
-          <p style={{ color: '#cbd5e1', fontSize: '0.92rem', lineHeight: 1.6 }}>
+          <p style={{ color: '#374151', fontSize: '0.92rem', lineHeight: 1.6 }}>
             Create a customer account to shop curated deals, or sign up as a
             Sales Person to publish and manage your own products.
           </p>
@@ -60,14 +62,15 @@ const RegisterPage = () => {
             marginTop: 28,
             padding: 14,
             borderRadius: 10,
-            background: 'rgba(255,255,255,0.08)',
+            background: 'rgba(255,255,255,0.65)',
             fontSize: '0.82rem',
+            fontWeight: 600,
             display: 'flex',
             alignItems: 'center',
             gap: 10,
           }}
         >
-          <Sparkles size={20} color="#fbbf24" />
+          <Sparkles size={20} color="#0c831f" />
           <span>Instant access to wishlist, cart &amp; Razorpay checkout.</span>
         </div>
       </div>

@@ -14,6 +14,8 @@ import {
   Search,
   ChevronDown,
   User,
+  MapPin,
+  Zap,
 } from 'lucide-react';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
@@ -30,6 +32,14 @@ const QUICK_CATEGORIES = [
   'Books',
 ];
 
+const DELIVERY_CITIES = [
+  { city: 'Ahmedabad, 380001', eta: '15 mins' },
+  { city: 'Mumbai, 400001', eta: '18 mins' },
+  { city: 'Delhi NCR, 110001', eta: '15 mins' },
+  { city: 'Bengaluru, 560001', eta: '12 mins' },
+  { city: 'Surat, 395003', eta: '20 mins' },
+];
+
 const Navbar = () => {
   const { user, isAuthenticated, logout } = useAuth();
   const { cart, wishlist, setCartDrawerOpen } = useStore();
@@ -37,9 +47,12 @@ const Navbar = () => {
   const location = useLocation();
   const searchRef = useRef(null);
   const accountRef = useRef(null);
+  const locationRef = useRef(null);
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [locationOpen, setLocationOpen] = useState(false);
+  const [selectedCity, setSelectedCity] = useState(DELIVERY_CITIES[0]);
 
   const searchParams = new URLSearchParams(location.search);
   const currentKeyword = searchParams.get('keyword') || '';
@@ -62,6 +75,9 @@ const Navbar = () => {
       }
       if (accountRef.current && !accountRef.current.contains(e.target)) {
         setAccountOpen(false);
+      }
+      if (locationRef.current && !locationRef.current.contains(e.target)) {
+        setLocationOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -136,26 +152,76 @@ const Navbar = () => {
     <header className="np-header">
       <div className="np-top-bar">
         <span>
-          Complimentary Express Delivery above ₹499 &bull; Verified Razorpay
-          Checkout
+          ⚡ Express Delivery in {selectedCity.eta} &bull; Up to 45% Off Flash
+          Deals &bull; Free Shipping Above ₹499
         </span>
         <span className="np-top-bar-right">
-          NareshPrajapati Global Storefront &bull; 24/7 Order Tracking
+          NareshPrajapati Smart Store &bull; Verified Razorpay Checkout
         </span>
       </div>
 
       <div className="np-header-main">
         <Link to="/" className="np-brand" onClick={() => setMenuOpen(false)}>
           <div className="np-logo-mark">
-            <ShoppingBag size={19} strokeWidth={2.4} />
+            <ShoppingBag size={19} strokeWidth={2.5} />
           </div>
           <div className="brand-text-wrap">
             <span className="np-brand-name">
               Naresh<span>Prajapati</span>
             </span>
-            <span className="np-brand-sub">Commerce Platform</span>
+            <span className="np-brand-sub">Smart Express Store</span>
           </div>
         </Link>
+
+        {/* Interactive Location Selector */}
+        <div className="bk-location-wrap" ref={locationRef}>
+          <button
+            type="button"
+            className="bk-location-btn"
+            onClick={() => setLocationOpen((prev) => !prev)}
+          >
+            <span className="eta">
+              <Zap size={12} fill="#eab308" color="#111827" />
+              Delivery in {selectedCity.eta}
+            </span>
+            <span className="city">
+              <MapPin size={12} />
+              {selectedCity.city}
+              <ChevronDown size={13} />
+            </span>
+          </button>
+
+          {locationOpen && (
+            <div className="bk-location-dropdown">
+              <div
+                style={{
+                  fontSize: '0.72rem',
+                  fontWeight: 700,
+                  color: 'var(--text-muted)',
+                  padding: '4px 8px 6px',
+                }}
+              >
+                Select Delivery City
+              </div>
+              {DELIVERY_CITIES.map((loc) => (
+                <button
+                  key={loc.city}
+                  type="button"
+                  className={`bk-location-option ${
+                    selectedCity.city === loc.city ? 'active' : ''
+                  }`}
+                  onClick={() => {
+                    setSelectedCity(loc);
+                    setLocationOpen(false);
+                  }}
+                >
+                  <span>{loc.city}</span>
+                  <span>{loc.eta}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
 
         {/* Search Bar with Live Autocomplete Thumbnails */}
         <div className="np-search-wrap" ref={searchRef}>
@@ -168,14 +234,14 @@ const Navbar = () => {
             >
               {QUICK_CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
-                  {cat === 'All' ? 'All Depts' : cat}
+                  {cat === 'All' ? 'All Items' : cat}
                 </option>
               ))}
             </select>
             <input
               type="text"
               className="np-search-input"
-              placeholder="Search products, brands, or categories..."
+              placeholder='Search "headphones", "sneakers", "smartwatch"...'
               value={searchInput}
               onFocus={() => setShowSuggestions(true)}
               onChange={(e) => {
@@ -188,7 +254,7 @@ const Navbar = () => {
               className="np-search-btn"
               aria-label="Search products"
             >
-              <Search size={17} />
+              <Search size={18} strokeWidth={2.4} />
             </button>
           </form>
 
@@ -220,7 +286,7 @@ const Navbar = () => {
                       {item.brand || item.category}
                     </div>
                   </div>
-                  <div style={{ fontWeight: 800, fontSize: '0.86rem', color: 'var(--navy)' }}>
+                  <div style={{ fontWeight: 800, fontSize: '0.86rem', color: 'var(--emerald)' }}>
                     ₹{Number(item.price).toLocaleString('en-IN')}
                   </div>
                 </div>
@@ -249,19 +315,6 @@ const Navbar = () => {
               <span className="np-badge">{wishlist.length}</span>
             )}
           </Link>
-
-          <button
-            type="button"
-            className="np-icon-btn"
-            onClick={() => {
-              setMenuOpen(false);
-              setCartDrawerOpen(true);
-            }}
-          >
-            <ShoppingCart size={16} color="#4f46e5" />
-            <span>Cart</span>
-            <span className="np-badge">{cart.totalItems}</span>
-          </button>
 
           {isAuthenticated ? (
             <div className="np-dropdown-wrap" ref={accountRef}>
@@ -362,20 +415,39 @@ const Navbar = () => {
             <>
               <Link
                 to="/login"
-                className="btn btn-secondary btn-sm"
+                className="np-icon-btn"
                 onClick={() => setMenuOpen(false)}
               >
-                Sign In
+                Login
               </Link>
               <Link
                 to="/register"
-                className="btn btn-primary btn-sm"
+                className="btn btn-navy btn-sm"
                 onClick={() => setMenuOpen(false)}
               >
-                Register
+                Sign Up
               </Link>
             </>
           )}
+
+          <button
+            type="button"
+            className="bk-cart-pill"
+            onClick={() => {
+              setMenuOpen(false);
+              setCartDrawerOpen(true);
+            }}
+          >
+            <ShoppingCart size={18} />
+            {cart.totalItems > 0 ? (
+              <span>
+                {cart.totalItems} {cart.totalItems === 1 ? 'item' : 'items'}{' '}
+                &bull; ₹{Number(cart.subtotal).toLocaleString('en-IN')}
+              </span>
+            ) : (
+              <span>My Cart</span>
+            )}
+          </button>
         </div>
       </div>
 
@@ -394,7 +466,7 @@ const Navbar = () => {
                 className={`np-cat-pill ${isActive ? 'active' : ''}`}
                 onClick={() => handleCategoryClick(cat)}
               >
-                {cat === 'All' ? 'All Products' : cat}
+                {cat === 'All' ? 'All Categories' : cat}
               </button>
             );
           })}
@@ -409,7 +481,7 @@ const Navbar = () => {
               }
             >
               <Package size={13} />
-              Orders
+              My Orders
             </NavLink>
           )}
           {canManageProducts && (

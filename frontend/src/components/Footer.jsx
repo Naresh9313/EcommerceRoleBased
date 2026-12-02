@@ -16,25 +16,20 @@ const Footer = () => {
       <div className="footer-grid">
         <div>
           <div className="np-brand" style={{ marginBottom: 12 }}>
-            <div
-              className="np-logo-mark"
-              style={{ background: '#4f46e5', width: 34, height: 34 }}
-            >
-              <ShoppingBag size={17} strokeWidth={2.4} />
+            <div className="np-logo-mark" style={{ width: 34, height: 34 }}>
+              <ShoppingBag size={17} strokeWidth={2.5} />
             </div>
             <div className="brand-text-wrap">
-              <span className="np-brand-name" style={{ color: '#ffffff', fontSize: '1.1rem' }}>
-                Naresh<span style={{ color: '#a5b4fc' }}>Prajapati</span>
+              <span className="np-brand-name" style={{ fontSize: '1.1rem' }}>
+                Naresh<span>Prajapati</span>
               </span>
-              <span className="np-brand-sub" style={{ color: '#94a3b8' }}>
-                Commerce Platform
-              </span>
+              <span className="np-brand-sub">Smart Express Store</span>
             </div>
           </div>
-          <p style={{ fontSize: '0.84rem', lineHeight: 1.65, maxWidth: 330, color: '#94a3b8' }}>
-            A next-generation role-based e-commerce platform built for curated
-            shopping, verified seller workflows, Cloudinary media delivery, and
-            Razorpay secure checkout.
+          <p style={{ fontSize: '0.84rem', lineHeight: 1.65, maxWidth: 330 }}>
+            Combining Blinkit-speed shopping convenience with Shopsy-style daily
+            value deals across Electronics, Fashion, Home, Beauty, and
+            Accessories.
           </p>
 
           <div className="social-row">
@@ -54,7 +49,7 @@ const Footer = () => {
         </div>
 
         <div>
-          <h4>Departments</h4>
+          <h4>Categories</h4>
           <ul>
             <li>
               <Link to="/?category=Electronics">Electronics &amp; Audio</Link>
@@ -69,13 +64,13 @@ const Footer = () => {
               <Link to="/?category=Home+%26+Living">Home &amp; Living</Link>
             </li>
             <li>
-              <Link to="/?category=Beauty">Beauty &amp; Care</Link>
+              <Link to="/?category=Beauty">Beauty &amp; Personal Care</Link>
             </li>
           </ul>
         </div>
 
         <div>
-          <h4>Customer &amp; Seller</h4>
+          <h4>Useful Links</h4>
           <ul>
             <li>
               <Link to="/orders">Order History</Link>
@@ -84,31 +79,31 @@ const Footer = () => {
               <Link to="/wishlist">Saved Wishlist</Link>
             </li>
             <li>
-              <Link to="/cart">Shopping Bag</Link>
+              <Link to="/cart">Shopping Cart</Link>
             </li>
             <li>
-              <Link to="/register">Sell on NareshPrajapati</Link>
+              <Link to="/register">Become a Seller</Link>
             </li>
             <li>
-              <Link to="/login">Account Sign In</Link>
+              <Link to="/login">Account Login</Link>
             </li>
           </ul>
         </div>
 
         <div>
-          <h4>Platform Trust</h4>
+          <h4>Why NareshPrajapati?</h4>
           <ul>
             <li style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-              <ShieldCheck size={15} color="#34d399" />
-              Backend-Enforced RBAC
+              <Truck size={15} color="#0c831f" />
+              Express 15-Minute Dispatch
             </li>
             <li style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-              <CreditCard size={15} color="#818cf8" />
+              <CreditCard size={15} color="#d97706" />
               HMAC Verified Razorpay
             </li>
             <li style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-              <Truck size={15} color="#38bdf8" />
-              Express Pan-India Dispatch
+              <ShieldCheck size={15} color="#0c831f" />
+              Backend-Enforced RBAC
             </li>
           </ul>
         </div>

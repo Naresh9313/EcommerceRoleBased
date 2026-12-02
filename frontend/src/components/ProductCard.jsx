@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom';
 import {
   Heart,
-  ShoppingCart,
   Edit,
   Trash2,
   Star,
+  Clock,
   Eye,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
@@ -19,9 +19,15 @@ const getProductBadge = (product) => {
 };
 
 const ProductCard = ({ product, viewMode = 'grid', onDelete, onQuickView }) => {
-  const { addToCart, toggleWishlist, isInWishlist } = useStore();
+  const { cart, addToCart, updateCartQuantity, toggleWishlist, isInWishlist } =
+    useStore();
   const { user } = useAuth();
   const wishlisted = isInWishlist(product._id);
+
+  const cartEntry = cart.items.find(
+    (item) => item.product?._id === product._id
+  );
+  const qtyInCart = cartEntry ? cartEntry.quantity : 0;
 
   const canModify =
     user &&
@@ -49,6 +55,11 @@ const ProductCard = ({ product, viewMode = 'grid', onDelete, onQuickView }) => {
 
         <span className={`product-tag-badge ${badge.cls}`}>{badge.label}</span>
 
+        <span className="eta-badge">
+          <Clock size={11} color="#0c831f" />
+          15 MINS
+        </span>
+
         <button
           className="wishlist-float-btn"
           onClick={() => toggleWishlist(product._id)}
@@ -68,7 +79,7 @@ const ProductCard = ({ product, viewMode = 'grid', onDelete, onQuickView }) => {
             className="quick-view-pill"
             onClick={() => onQuickView(product)}
           >
-            <Eye size={13} />
+            <Eye size={12} />
             Quick View
           </button>
         )}
@@ -91,7 +102,7 @@ const ProductCard = ({ product, viewMode = 'grid', onDelete, onQuickView }) => {
               product.stock > 0 ? 'in-stock' : 'out-of-stock'
             }`}
           >
-            {product.stock > 0 ? `${product.stock} in stock` : 'Out of Stock'}
+            {product.stock > 0 ? `${product.stock} left` : 'Out of Stock'}
           </span>
         </div>
 
@@ -117,54 +128,74 @@ const ProductCard = ({ product, viewMode = 'grid', onDelete, onQuickView }) => {
             {rating}
             <Star size={10} fill="#fff" strokeWidth={0} />
           </span>
-          <span className="rating-count">({reviews} reviews)</span>
-        </div>
-
-        <div className="price-row">
-          <span className="product-price">
-            ₹{Number(product.price).toLocaleString('en-IN')}
-          </span>
-          <span className="product-mrp">
-            ₹{Number(mrp).toLocaleString('en-IN')}
-          </span>
+          <span className="rating-count">({reviews})</span>
           {discountPct > 0 && (
             <span className="product-off-text">{discountPct}% off</span>
           )}
         </div>
 
-        <div className="product-actions">
-          <button
-            type="button"
-            className="btn btn-primary btn-sm"
-            style={{ flex: 1 }}
-            disabled={product.stock < 1}
-            onClick={() => addToCart(product._id, 1, true)}
-          >
-            <ShoppingCart size={14} />
-            {product.stock > 0 ? 'Add to Cart' : 'Unavailable'}
-          </button>
+        <div className="price-action-row">
+          <div>
+            <span className="product-price">
+              ₹{Number(product.price).toLocaleString('en-IN')}
+            </span>
+            <span className="product-mrp">
+              ₹{Number(mrp).toLocaleString('en-IN')}
+            </span>
+          </div>
 
-          {canModify && (
-            <>
-              <Link
-                to={`/products/edit/${product._id}`}
-                className="btn btn-secondary btn-sm"
-                title="Edit Product"
+          {qtyInCart > 0 ? (
+            <div className="bk-qty-stepper">
+              <button
+                type="button"
+                aria-label="Decrease quantity"
+                onClick={() => updateCartQuantity(product._id, qtyInCart - 1)}
               >
-                <Edit size={14} />
-              </Link>
-              {onDelete && (
-                <button
-                  className="btn btn-danger btn-sm"
-                  onClick={() => onDelete(product._id)}
-                  title="Delete Product"
-                >
-                  <Trash2 size={14} />
-                </button>
-              )}
-            </>
+                -
+              </button>
+              <span>{qtyInCart}</span>
+              <button
+                type="button"
+                aria-label="Increase quantity"
+                onClick={() => updateCartQuantity(product._id, qtyInCart + 1)}
+              >
+                +
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="bk-add-btn"
+              disabled={product.stock < 1}
+              onClick={() => addToCart(product._id, 1, false)}
+            >
+              {product.stock > 0 ? 'ADD' : 'SOLD'}
+            </button>
           )}
         </div>
+
+        {canModify && (
+          <div className="product-actions" style={{ borderTop: '1px solid #f1f5f9', paddingTop: 6 }}>
+            <Link
+              to={`/products/edit/${product._id}`}
+              className="btn btn-secondary btn-sm"
+              style={{ flex: 1 }}
+              title="Edit Product"
+            >
+              <Edit size={13} />
+              Edit
+            </Link>
+            {onDelete && (
+              <button
+                className="btn btn-danger btn-sm"
+                onClick={() => onDelete(product._id)}
+                title="Delete Product"
+              >
+                <Trash2 size={13} />
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -1,9 +1,17 @@
 import { Link } from 'react-router-dom';
-import { Heart, ShoppingCart, Edit, Trash2, Star } from 'lucide-react';
+import {
+  Heart,
+  ShoppingCart,
+  Edit,
+  Trash2,
+  Star,
+  ShieldCheck,
+  Eye,
+} from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { useAuth } from '../context/AuthContext';
 
-const ProductCard = ({ product, onDelete }) => {
+const ProductCard = ({ product, onDelete, onQuickView }) => {
   const { addToCart, toggleWishlist, isInWishlist } = useStore();
   const { user } = useAuth();
   const wishlisted = isInWishlist(product._id);
@@ -38,11 +46,22 @@ const ProductCard = ({ product, onDelete }) => {
           title={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
         >
           <Heart
-            size={17}
+            size={16}
             fill={wishlisted ? '#ef4444' : 'none'}
             color={wishlisted ? '#ef4444' : '#334155'}
           />
         </button>
+
+        {onQuickView && (
+          <button
+            type="button"
+            className="quick-view-pill"
+            onClick={() => onQuickView(product)}
+          >
+            <Eye size={13} />
+            Quick View
+          </button>
+        )}
       </div>
 
       <div className="product-body">
@@ -51,19 +70,15 @@ const ProductCard = ({ product, onDelete }) => {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
+            gap: 6,
           }}
         >
           <span className="product-brand">
             {product.brand || product.category}
           </span>
-          <span
-            style={{
-              fontSize: '0.7rem',
-              color: 'var(--text-muted)',
-              fontWeight: 600,
-            }}
-          >
-            {product.category}
+          <span className="np-assured">
+            <ShieldCheck size={11} />
+            NP Assured
           </span>
         </div>
 
@@ -74,7 +89,7 @@ const ProductCard = ({ product, onDelete }) => {
         <div className="rating-row">
           <span className="rating-pill">
             {rating}
-            <Star size={11} fill="#fff" strokeWidth={0} />
+            <Star size={10} fill="#fff" strokeWidth={0} />
           </span>
           <span className="rating-count">({reviews})</span>
         </div>
@@ -91,25 +106,26 @@ const ProductCard = ({ product, onDelete }) => {
           )}
         </div>
 
-        <div className="product-meta">
-          <span>Seller: {product.seller?.name || 'NareshPrajapati'}</span>
-          <span
-            className={`status-badge ${
-              product.stock > 0 ? 'in-stock' : 'out-of-stock'
-            }`}
-          >
-            {product.stock > 0 ? 'In Stock' : 'Out of Stock'}
-          </span>
+        <div className="delivery-hint">
+          {product.stock > 0 ? (
+            <>
+              FREE delivery <strong>by Tomorrow</strong>
+            </>
+          ) : (
+            <span style={{ color: 'var(--danger)', fontWeight: 700 }}>
+              Currently out of stock
+            </span>
+          )}
         </div>
 
         <div className="product-actions">
           <button
-            className="btn btn-primary btn-sm"
+            className="btn btn-amz-yellow btn-sm"
             style={{ flex: 1 }}
             disabled={product.stock < 1}
             onClick={() => addToCart(product._id, 1)}
           >
-            <ShoppingCart size={15} />
+            <ShoppingCart size={14} />
             {product.stock > 0 ? 'Add to Cart' : 'Unavailable'}
           </button>
 
@@ -120,7 +136,7 @@ const ProductCard = ({ product, onDelete }) => {
                 className="btn btn-secondary btn-sm"
                 title="Edit Product"
               >
-                <Edit size={15} />
+                <Edit size={14} />
               </Link>
               {onDelete && (
                 <button
@@ -128,7 +144,7 @@ const ProductCard = ({ product, onDelete }) => {
                   onClick={() => onDelete(product._id)}
                   title="Delete Product"
                 >
-                  <Trash2 size={15} />
+                  <Trash2 size={14} />
                 </button>
               )}
             </>

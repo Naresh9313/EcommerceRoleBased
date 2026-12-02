@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Package } from 'lucide-react';
+import { Package, CheckCircle2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../api/axios';
 import LoadingSpinner from '../components/LoadingSpinner';
@@ -27,9 +27,29 @@ const OrdersPage = () => {
 
   return (
     <div>
-      <h1 style={{ fontSize: '1.6rem', fontWeight: 800, marginBottom: 20 }}>
-        My Order History ({orders.length})
-      </h1>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 10,
+          marginBottom: 16,
+        }}
+      >
+        <div>
+          <h1 style={{ fontSize: '1.5rem', fontWeight: 800 }}>
+            Your Orders ({orders.length})
+          </h1>
+          <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+            Track shipments, inspect verified Razorpay payments, and review past
+            purchases.
+          </p>
+        </div>
+        <Link to="/" className="btn btn-amz-yellow btn-sm">
+          Continue Shopping
+        </Link>
+      </div>
 
       {orders.length === 0 ? (
         <div className="card empty-state">
@@ -41,34 +61,59 @@ const OrdersPage = () => {
           <h3>No orders placed yet</h3>
           <p>Complete a Razorpay test checkout to see your orders here.</p>
           <Link to="/" className="btn btn-primary">
-            Start Shopping
+            Explore NareshPrajapati Deals
           </Link>
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           {orders.map((order) => (
-            <div key={order._id} className="card" style={{ padding: 20 }}>
+            <div key={order._id} className="card" style={{ overflow: 'hidden' }}>
               <div
                 style={{
+                  background: 'var(--surface-alt)',
+                  padding: '12px 18px',
+                  borderBottom: '1px solid var(--border)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
                   flexWrap: 'wrap',
-                  gap: 10,
-                  paddingBottom: 12,
-                  borderBottom: '1px solid var(--border)',
+                  gap: 12,
+                  fontSize: '0.82rem',
                 }}
               >
-                <div>
-                  <div style={{ fontWeight: 700 }}>
-                    Order #{order._id.slice(-8).toUpperCase()}
+                <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
+                  <div>
+                    <div style={{ color: 'var(--text-muted)', fontWeight: 600 }}>
+                      ORDER PLACED
+                    </div>
+                    <div style={{ fontWeight: 700 }}>
+                      {new Date(order.createdAt).toLocaleDateString()}
+                    </div>
                   </div>
-                  <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                    Placed on {new Date(order.createdAt).toLocaleString()}
+                  <div>
+                    <div style={{ color: 'var(--text-muted)', fontWeight: 600 }}>
+                      TOTAL
+                    </div>
+                    <div style={{ fontWeight: 700 }}>
+                      ₹{Number(order.totalAmount).toLocaleString('en-IN')}
+                    </div>
+                  </div>
+                  <div>
+                    <div style={{ color: 'var(--text-muted)', fontWeight: 600 }}>
+                      SHIP TO
+                    </div>
+                    <div style={{ fontWeight: 700 }}>
+                      {order.shippingAddress?.fullName} ({order.shippingAddress?.city})
+                    </div>
                   </div>
                 </div>
+
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                  <span style={{ fontWeight: 700 }}>
+                    #{order._id.slice(-8).toUpperCase()}
+                  </span>
                   <span className={`status-badge ${order.paymentInfo?.status || 'Paid'}`}>
+                    <CheckCircle2 size={12} style={{ marginRight: 4 }} />
                     {order.paymentInfo?.status || 'Paid'}
                   </span>
                   <span className={`status-badge ${order.orderStatus}`}>
@@ -77,7 +122,7 @@ const OrdersPage = () => {
                 </div>
               </div>
 
-              <div style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {order.items.map((item, idx) => (
                   <div
                     key={idx}
@@ -88,53 +133,36 @@ const OrdersPage = () => {
                       gap: 12,
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
                       <img
                         src={item.image}
                         alt={item.name}
                         style={{
-                          width: 50,
-                          height: 50,
+                          width: 60,
+                          height: 60,
                           objectFit: 'cover',
-                          borderRadius: 6,
+                          borderRadius: 8,
+                          border: '1px solid var(--border)',
                         }}
                       />
                       <div>
-                        <div style={{ fontWeight: 600 }}>{item.name}</div>
+                        <Link
+                          to={`/products/${item.product}`}
+                          style={{ fontWeight: 700, fontSize: '0.94rem' }}
+                        >
+                          {item.name}
+                        </Link>
                         <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                           Qty: {item.quantity} × ₹
                           {Number(item.price).toLocaleString('en-IN')}
                         </div>
                       </div>
                     </div>
-                    <div style={{ fontWeight: 700 }}>
+                    <div style={{ fontWeight: 800 }}>
                       ₹{(item.price * item.quantity).toLocaleString('en-IN')}
                     </div>
                   </div>
                 ))}
-              </div>
-
-              <div
-                style={{
-                  marginTop: 14,
-                  paddingTop: 12,
-                  borderTop: '1px solid var(--border)',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  flexWrap: 'wrap',
-                  gap: 10,
-                  fontSize: '0.88rem',
-                }}
-              >
-                <div style={{ color: 'var(--text-muted)' }}>
-                  Ship to: {order.shippingAddress?.fullName},{' '}
-                  {order.shippingAddress?.address}, {order.shippingAddress?.city}
-                  {' — '}
-                  {order.shippingAddress?.postalCode}
-                </div>
-                <div style={{ fontSize: '1.05rem', fontWeight: 800 }}>
-                  Total: ₹{Number(order.totalAmount).toLocaleString('en-IN')}
-                </div>
               </div>
             </div>
           ))}

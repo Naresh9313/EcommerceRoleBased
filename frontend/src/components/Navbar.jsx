@@ -7,11 +7,12 @@ import {
   PlusCircle,
   LayoutDashboard,
   Shield,
-  Package,
   LogOut,
   Menu,
   X,
   Search,
+  MapPin,
+  Zap,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
@@ -37,11 +38,14 @@ const Navbar = () => {
   const searchParams = new URLSearchParams(location.search);
   const currentKeyword = searchParams.get('keyword') || '';
   const currentCategory = searchParams.get('category') || 'All';
+
   const [searchInput, setSearchInput] = useState(currentKeyword);
+  const [searchCat, setSearchCat] = useState(currentCategory);
 
   useEffect(() => {
     setSearchInput(currentKeyword);
-  }, [currentKeyword]);
+    setSearchCat(currentCategory);
+  }, [currentKeyword, currentCategory]);
 
   const handleLogout = () => {
     logout();
@@ -51,11 +55,18 @@ const Navbar = () => {
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    const params = new URLSearchParams(location.pathname === '/' ? location.search : '');
+    const params = new URLSearchParams(
+      location.pathname === '/' ? location.search : ''
+    );
     if (searchInput.trim()) {
       params.set('keyword', searchInput.trim());
     } else {
       params.delete('keyword');
+    }
+    if (searchCat && searchCat !== 'All') {
+      params.set('category', searchCat);
+    } else {
+      params.delete('category');
     }
     const qs = params.toString();
     navigate(qs ? `/?${qs}` : '/');
@@ -63,7 +74,9 @@ const Navbar = () => {
   };
 
   const handleCategoryClick = (cat) => {
-    const params = new URLSearchParams(location.pathname === '/' ? location.search : '');
+    const params = new URLSearchParams(
+      location.pathname === '/' ? location.search : ''
+    );
     if (cat === 'All') {
       params.delete('category');
     } else {
@@ -78,190 +91,157 @@ const Navbar = () => {
   const isAdmin = user?.role === 'admin';
 
   return (
-    <>
-      <div className="promo-strip">
-        Welcome to <strong>NareshPrajapati</strong> Store — Free Express
-        Delivery on Orders Above ₹499 &bull; 100% Verified Razorpay Test
-        Checkout
-      </div>
+    <header className="amz-header">
+      <div className="amz-header-top">
+        <Link to="/" className="amz-brand" onClick={() => setMenuOpen(false)}>
+          <div className="brand-logo-box">
+            <ShoppingBag size={19} strokeWidth={2.5} />
+          </div>
+          <div className="brand-text-wrap">
+            <span className="brand-name">
+              NareshPrajapati<span>.in</span>
+            </span>
+            <span className="brand-tag">India&apos;s Smart Marketplace</span>
+          </div>
+        </Link>
 
-      <header className="navbar">
-        <div className="navbar-inner">
-          <Link to="/" className="brand" onClick={() => setMenuOpen(false)}>
-            <div className="brand-logo-box">
-              <ShoppingBag size={20} strokeWidth={2.5} />
-            </div>
-            <div className="brand-text-wrap">
-              <span className="brand-name">NareshPrajapati</span>
-              <span className="brand-tag">Official Store</span>
-            </div>
-          </Link>
-
-          <form className="header-search-form" onSubmit={handleSearchSubmit}>
-            <input
-              type="text"
-              className="header-search-input"
-              placeholder="Search NareshPrajapati for electronics, sneakers, watches..."
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-            />
-            <button
-              type="submit"
-              className="header-search-btn"
-              aria-label="Search products"
-            >
-              <Search size={18} />
-            </button>
-          </form>
-
-          <button
-            className="mobile-menu-btn"
-            aria-label="Toggle navigation"
-            onClick={() => setMenuOpen((prev) => !prev)}
-          >
-            {menuOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
-
-          <div className={`nav-collapse ${menuOpen ? 'open' : ''}`}>
-            <nav className="nav-links">
-              {isAuthenticated && (
-                <NavLink
-                  to="/orders"
-                  className={({ isActive }) =>
-                    `nav-link ${isActive ? 'active' : ''}`
-                  }
-                  onClick={() => setMenuOpen(false)}
-                >
-                  <Package size={16} />
-                  Orders
-                </NavLink>
-              )}
-
-              {canManageProducts && (
-                <>
-                  <NavLink
-                    to="/products/new"
-                    className={({ isActive }) =>
-                      `nav-link ${isActive ? 'active' : ''}`
-                    }
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    <PlusCircle size={16} />
-                    Add Product
-                  </NavLink>
-                  <NavLink
-                    to="/seller/dashboard"
-                    className={({ isActive }) =>
-                      `nav-link ${isActive ? 'active' : ''}`
-                    }
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    <LayoutDashboard size={16} />
-                    Seller Hub
-                  </NavLink>
-                </>
-              )}
-
-              {isAdmin && (
-                <NavLink
-                  to="/admin/dashboard"
-                  className={({ isActive }) =>
-                    `nav-link ${isActive ? 'active' : ''}`
-                  }
-                  onClick={() => setMenuOpen(false)}
-                >
-                  <Shield size={16} />
-                  Admin
-                </NavLink>
-              )}
-            </nav>
-
-            <div className="nav-actions">
-              {isAuthenticated ? (
-                <>
-                  <Link
-                    to="/wishlist"
-                    className="header-icon-btn"
-                    onClick={() => setMenuOpen(false)}
-                    title="Wishlist"
-                  >
-                    <Heart size={16} />
-                    <span>Wishlist</span>
-                    {wishlist.length > 0 && (
-                      <span className="badge-count">{wishlist.length}</span>
-                    )}
-                  </Link>
-
-                  <Link
-                    to="/cart"
-                    className="header-icon-btn"
-                    onClick={() => setMenuOpen(false)}
-                    title="Shopping Cart"
-                  >
-                    <ShoppingCart size={16} />
-                    <span>Cart</span>
-                    {cart.totalItems > 0 && (
-                      <span className="badge-count">{cart.totalItems}</span>
-                    )}
-                  </Link>
-
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 8,
-                      paddingLeft: 4,
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'flex-end',
-                        lineHeight: 1.15,
-                      }}
-                    >
-                      <span style={{ fontSize: '0.8rem', fontWeight: 700 }}>
-                        {user.name.split(' ')[0]}
-                      </span>
-                      <span className={`role-pill ${user.role}`}>
-                        {user.role}
-                      </span>
-                    </div>
-                    <button
-                      onClick={handleLogout}
-                      className="header-icon-btn"
-                      title="Logout"
-                      style={{ cursor: 'pointer', padding: '8px 10px' }}
-                    >
-                      <LogOut size={15} />
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <Link
-                    to="/login"
-                    className="header-icon-btn"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    Sign In
-                  </Link>
-                  <Link
-                    to="/register"
-                    className="btn btn-accent btn-sm"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    Create Account
-                  </Link>
-                </>
-              )}
-            </div>
+        <div className="amz-deliver-pill" title="Free Express Shipping across India">
+          <MapPin size={17} color="#febd69" />
+          <div>
+            <span className="line1">Deliver to India</span>
+            <span className="line2">Fast Express</span>
           </div>
         </div>
 
-        <div className="sub-navbar">
-          <div className="sub-navbar-inner">
+        <form className="amz-search-bar" onSubmit={handleSearchSubmit}>
+          <select
+            className="amz-search-select"
+            aria-label="Search category"
+            value={searchCat}
+            onChange={(e) => setSearchCat(e.target.value)}
+          >
+            {QUICK_CATEGORIES.map((cat) => (
+              <option key={cat} value={cat}>
+                {cat === 'All' ? 'All Categories' : cat}
+              </option>
+            ))}
+          </select>
+          <input
+            type="text"
+            className="amz-search-input"
+            placeholder="Search NareshPrajapati.in for smartphones, sneakers, watches..."
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+          />
+          <button
+            type="submit"
+            className="amz-search-btn"
+            aria-label="Search products"
+          >
+            <Search size={20} strokeWidth={2.5} />
+          </button>
+        </form>
+
+        <button
+          className="mobile-menu-btn"
+          aria-label="Toggle navigation"
+          onClick={() => setMenuOpen((prev) => !prev)}
+        >
+          {menuOpen ? <X size={22} /> : <Menu size={22} />}
+        </button>
+
+        <div className={`amz-nav-right ${menuOpen ? 'open' : ''}`}>
+          {isAuthenticated ? (
+            <>
+              <div className="amz-nav-box" style={{ cursor: 'default' }}>
+                <span className="top-line">Hello, {user.name.split(' ')[0]}</span>
+                <span className="bottom-line">
+                  Account <span className={`role-pill ${user.role}`}>{user.role}</span>
+                </span>
+              </div>
+
+              <Link
+                to="/orders"
+                className="amz-nav-box"
+                onClick={() => setMenuOpen(false)}
+              >
+                <span className="top-line">Returns</span>
+                <span className="bottom-line">&amp; Orders</span>
+              </Link>
+
+              <Link
+                to="/wishlist"
+                className="amz-nav-box"
+                onClick={() => setMenuOpen(false)}
+              >
+                <span className="top-line">Saved ({wishlist.length})</span>
+                <span className="bottom-line">
+                  <Heart size={14} color="#febd69" /> Wishlist
+                </span>
+              </Link>
+
+              <Link
+                to="/cart"
+                className="amz-cart-btn"
+                onClick={() => setMenuOpen(false)}
+              >
+                <ShoppingCart size={26} />
+                <span className="amz-cart-count">{cart.totalItems}</span>
+                <span>Cart</span>
+              </Link>
+
+              <button
+                onClick={handleLogout}
+                className="amz-nav-box"
+                style={{ background: 'transparent', border: 'none' }}
+                title="Sign Out"
+              >
+                <span className="top-line">Session</span>
+                <span className="bottom-line">
+                  <LogOut size={14} /> Logout
+                </span>
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="amz-nav-box"
+                onClick={() => setMenuOpen(false)}
+              >
+                <span className="top-line">Hello, Sign in</span>
+                <span className="bottom-line">Account &amp; Roles</span>
+              </Link>
+
+              <Link
+                to="/register"
+                className="amz-nav-box"
+                onClick={() => setMenuOpen(false)}
+              >
+                <span className="top-line">New Customer?</span>
+                <span className="bottom-line" style={{ color: '#febd69' }}>
+                  Register Free
+                </span>
+              </Link>
+
+              <Link
+                to="/cart"
+                className="amz-cart-btn"
+                onClick={() => setMenuOpen(false)}
+              >
+                <ShoppingCart size={26} />
+                <span className="amz-cart-count">{cart.totalItems}</span>
+                <span>Cart</span>
+              </Link>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Sub-Nav Bar (Amazon + Flipkart Deals & Role Controls) */}
+      <div className="amz-subnav">
+        <div className="amz-subnav-inner">
+          <div className="amz-subnav-links">
             {QUICK_CATEGORIES.map((cat) => {
               const isActive =
                 location.pathname === '/' &&
@@ -272,17 +252,62 @@ const Navbar = () => {
                 <button
                   key={cat}
                   type="button"
-                  className={`sub-nav-chip ${isActive ? 'active' : ''}`}
+                  className={`amz-sub-link ${isActive ? 'active' : ''}`}
                   onClick={() => handleCategoryClick(cat)}
                 >
-                  {cat}
+                  {cat === 'All' ? 'All Deals' : cat}
                 </button>
               );
             })}
           </div>
+
+          <div className="amz-subnav-links">
+            {canManageProducts && (
+              <>
+                <NavLink
+                  to="/products/new"
+                  className={({ isActive }) =>
+                    `amz-sub-link role-highlight ${isActive ? 'active' : ''}`
+                  }
+                >
+                  <PlusCircle size={14} />
+                  Add Product
+                </NavLink>
+                <NavLink
+                  to="/seller/dashboard"
+                  className={({ isActive }) =>
+                    `amz-sub-link role-highlight ${isActive ? 'active' : ''}`
+                  }
+                >
+                  <LayoutDashboard size={14} />
+                  Seller Hub
+                </NavLink>
+              </>
+            )}
+
+            {isAdmin && (
+              <NavLink
+                to="/admin/dashboard"
+                className={({ isActive }) =>
+                  `amz-sub-link role-highlight ${isActive ? 'active' : ''}`
+                }
+              >
+                <Shield size={14} />
+                Admin Panel
+              </NavLink>
+            )}
+
+            <span
+              className="amz-sub-link"
+              style={{ color: '#febd69', cursor: 'default' }}
+            >
+              <Zap size={14} />
+              Great Indian Deals Live
+            </span>
+          </div>
         </div>
-      </header>
-    </>
+      </div>
+    </header>
   );
 };
 

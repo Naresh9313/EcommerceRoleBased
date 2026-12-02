@@ -1,3 +1,4 @@
+
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -18,27 +19,39 @@ const {
 
 const app = express();
 
-// Security middleware
+// ===============================
+// Security Middleware
+// ===============================
 app.use(helmet());
 
-// CORS configuration
-const allowedOrigins = (
-  process.env.CLIENT_URL || 'http://localhost:5173'
-)
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
+// ===============================
+// CORS Configuration
+// ===============================
+
+const allowedOrigins = [
+  'https://ecommerce-role-based.vercel.app',
+  'http://localhost:5173',
+  ...(process.env.CLIENT_URL || '')
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/$/, ''))
+    .filter(Boolean),
+];
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (
-        !origin ||
-        allowedOrigins.includes(origin) ||
-        allowedOrigins.includes('*')
-      ) {
+      // Allow requests without origin (Postman, server-to-server)
+      if (!origin) {
         return callback(null, true);
       }
+
+      // Allow only trusted frontend origins
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      console.error('CORS blocked origin:', origin);
+      console.error('Allowed origins:', allowedOrigins);
 
       return callback(
         new Error(`CORS blocked for origin: ${origin}`)
@@ -48,16 +61,25 @@ app.use(
   })
 );
 
-// Logging middleware
+// Handle preflight requests
+app.options('*', cors());
+
+// ===============================
+// Logging Middleware
+// ===============================
 if (process.env.NODE_ENV !== 'test') {
   app.use(morgan('dev'));
 }
 
-// Body parser middleware
+// ===============================
+// Body Parser Middleware
+// ===============================
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Root route
+// ===============================
+// Root Route
+// ===============================
 app.get('/', (req, res) => {
   res.status(200).json({
     success: true,
@@ -65,7 +87,9 @@ app.get('/', (req, res) => {
   });
 });
 
-// Health check route
+// ===============================
+// Health Check Route
+// ===============================
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     success: true,
@@ -74,7 +98,9 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// API routes
+// ===============================
+// API Routes
+// ===============================
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/cart', cartRoutes);
@@ -83,10 +109,14 @@ app.use('/api/payment', paymentRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/admin', adminRoutes);
 
-// 404 middleware
+// ===============================
+// 404 Middleware
+// ===============================
 app.use(notFound);
 
-// Error handler
+// ===============================
+// Error Handler
+// ===============================
 app.use(errorHandler);
 
 module.exports = app;

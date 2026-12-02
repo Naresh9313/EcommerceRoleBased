@@ -155,7 +155,7 @@ const SellerDashboardPage = () => {
             </p>
           </div>
 
-          <Link to="/products/new" className="btn btn-amz-yellow btn-sm">
+          <Link to="/products/new" className="btn btn-primary btn-sm">
             <PlusCircle size={15} />
             Add Product
           </Link>

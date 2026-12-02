@@ -230,7 +230,7 @@ const CartPage = () => {
             )}
 
             <button
-              className="btn btn-accent"
+              className="btn btn-primary"
               style={{ width: '100%' }}
               onClick={() => navigate('/checkout')}
             >

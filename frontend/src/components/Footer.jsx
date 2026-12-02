@@ -1,98 +1,124 @@
 import { Link } from 'react-router-dom';
-import { ShoppingBag, ShieldCheck, CreditCard, Truck } from 'lucide-react';
+import {
+  ShoppingBag,
+  ShieldCheck,
+  CreditCard,
+  Truck,
+  Instagram,
+  Twitter,
+  Linkedin,
+  Youtube,
+} from 'lucide-react';
 
 const Footer = () => {
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   return (
-    <>
-      <button type="button" className="back-to-top-bar" onClick={scrollToTop}>
-        Back to top
-      </button>
-      <footer className="footer">
-        <div className="footer-grid">
-          <div>
-            <div className="amz-brand" style={{ padding: 0, marginBottom: 12 }}>
-              <div className="brand-logo-box" style={{ width: 32, height: 32 }}>
-                <ShoppingBag size={17} strokeWidth={2.5} />
-              </div>
-              <div className="brand-text-wrap">
-                <span className="brand-name" style={{ fontSize: '1.08rem' }}>
-                  NareshPrajapati<span>.in</span>
-                </span>
-                <span className="brand-tag">Official Marketplace</span>
-              </div>
+    <footer className="footer">
+      <div className="footer-grid">
+        <div>
+          <div className="bk-brand" style={{ marginBottom: 12 }}>
+            <div className="brand-logo-box" style={{ width: 34, height: 34 }}>
+              <ShoppingBag size={17} strokeWidth={2.5} />
             </div>
-            <p style={{ fontSize: '0.82rem', lineHeight: 1.6, maxWidth: 320 }}>
-              Shop millions of possibilities from verified sellers with fast
-              shipping, NP Assured quality checks, and Razorpay verified
-              checkout.
-            </p>
+            <div className="brand-text-wrap">
+              <span className="brand-name" style={{ fontSize: '1.1rem' }}>
+                Naresh<span>Prajapati</span>
+              </span>
+              <span className="brand-tag">Smart Express Store</span>
+            </div>
           </div>
+          <p style={{ fontSize: '0.84rem', lineHeight: 1.6, maxWidth: 330 }}>
+            Combining lightning-fast product discovery with unbeatable daily
+            deals across Electronics, Fashion, Home, Beauty, and Accessories.
+          </p>
 
-          <div>
-            <h4>Shop by Category</h4>
-            <ul>
-              <li>
-                <Link to="/?category=Electronics">Electronics &amp; Audio</Link>
-              </li>
-              <li>
-                <Link to="/?category=Fashion">Fashion &amp; Sneakers</Link>
-              </li>
-              <li>
-                <Link to="/?category=Accessories">Watches &amp; Backpacks</Link>
-              </li>
-              <li>
-                <Link to="/?category=Home+%26+Living">Home &amp; Kitchen</Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h4>Your Account &amp; Orders</h4>
-            <ul>
-              <li>
-                <Link to="/orders">Your Orders</Link>
-              </li>
-              <li>
-                <Link to="/wishlist">Your Wishlist</Link>
-              </li>
-              <li>
-                <Link to="/cart">Shopping Cart</Link>
-              </li>
-              <li>
-                <Link to="/register">Sell on NareshPrajapati</Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h4>Trust &amp; Payments</h4>
-            <ul>
-              <li style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <ShieldCheck size={15} color="#4ade80" />
-                100% Backend Enforced RBAC
-              </li>
-              <li style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <CreditCard size={15} color="#febd69" />
-                Razorpay Verified Payments
-              </li>
-              <li style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <Truck size={15} color="#38bdf8" />
-                Express Delivery Across India
-              </li>
-            </ul>
+          <div className="social-row">
+            <a href="#instagram" className="social-btn" aria-label="Instagram" onClick={(e) => e.preventDefault()}>
+              <Instagram size={16} />
+            </a>
+            <a href="#twitter" className="social-btn" aria-label="Twitter" onClick={(e) => e.preventDefault()}>
+              <Twitter size={16} />
+            </a>
+            <a href="#linkedin" className="social-btn" aria-label="LinkedIn" onClick={(e) => e.preventDefault()}>
+              <Linkedin size={16} />
+            </a>
+            <a href="#youtube" className="social-btn" aria-label="YouTube" onClick={(e) => e.preventDefault()}>
+              <Youtube size={16} />
+            </a>
           </div>
         </div>
 
-        <div className="footer-bottom">
-          &copy; {new Date().getFullYear()} NareshPrajapati.in &mdash; Built with
-          React.js, Node.js, Express, MongoDB, Cloudinary &amp; Razorpay
+        <div>
+          <h4>Categories</h4>
+          <ul>
+            <li>
+              <Link to="/?category=Electronics">Electronics &amp; Gadgets</Link>
+            </li>
+            <li>
+              <Link to="/?category=Fashion">Fashion &amp; Footwear</Link>
+            </li>
+            <li>
+              <Link to="/?category=Home+%26+Living">Home &amp; Kitchen</Link>
+            </li>
+            <li>
+              <Link to="/?category=Beauty">Beauty &amp; Personal Care</Link>
+            </li>
+            <li>
+              <Link to="/?category=Accessories">Watches &amp; Accessories</Link>
+            </li>
+          </ul>
         </div>
-      </footer>
-    </>
+
+        <div>
+          <h4>Useful Links</h4>
+          <ul>
+            <li>
+              <Link to="/orders">My Order History</Link>
+            </li>
+            <li>
+              <Link to="/wishlist">Saved Wishlist</Link>
+            </li>
+            <li>
+              <Link to="/cart">Shopping Cart</Link>
+            </li>
+            <li>
+              <Link to="/register">Become a Seller</Link>
+            </li>
+            <li>
+              <Link to="/login">Account Login</Link>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Why NareshPrajapati?</h4>
+          <ul>
+            <li style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+              <Truck size={15} color="#0c831f" />
+              Express 15-Minute Dispatch
+            </li>
+            <li style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+              <CreditCard size={15} color="#eab308" />
+              Verified Razorpay Payments
+            </li>
+            <li style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+              <ShieldCheck size={15} color="#0c831f" />
+              Role-Based Access Control
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="footer-bottom">
+        <span>
+          &copy; {new Date().getFullYear()} NareshPrajapati. All rights
+          reserved.
+        </span>
+        <span>
+          Built with React.js, Node.js, Express, MongoDB, Cloudinary &amp;
+          Razorpay
+        </span>
+      </div>
+    </footer>
   );
 };
 

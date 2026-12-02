@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  ChevronLeft,
-  ChevronRight,
   RotateCcw,
   PlusCircle,
   Sparkles,
@@ -19,7 +17,11 @@ import {
   X,
   ShoppingCart,
   Zap,
-  ShieldCheck,
+  TrendingUp,
+  Award,
+  Flame,
+  ThumbsUp,
+  ArrowRight,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../api/axios';
@@ -41,48 +43,25 @@ const DEFAULT_CATEGORIES = [
 ];
 
 const CATEGORY_TILES = [
-  { label: 'Top Offers', value: 'All', icon: Tag },
-  { label: 'Electronics', value: 'Electronics', icon: Laptop },
-  { label: 'Fashion', value: 'Fashion', icon: Shirt },
-  { label: 'Watches & Bags', value: 'Accessories', icon: Watch },
-  { label: 'Home & Living', value: 'Home & Living', icon: Coffee },
-  { label: 'Sports', value: 'Sports', icon: Dumbbell },
-  { label: 'Beauty', value: 'Beauty', icon: Sparkles },
-  { label: 'Books', value: 'Books', icon: BookOpen },
+  { label: 'All Deals', value: 'All', icon: Tag, bg: '#fff9e6', color: '#ca8a04' },
+  { label: 'Electronics', value: 'Electronics', icon: Laptop, bg: '#eff6ff', color: '#2563eb' },
+  { label: 'Fashion', value: 'Fashion', icon: Shirt, bg: '#fdf2f8', color: '#db2777' },
+  { label: 'Accessories', value: 'Accessories', icon: Watch, bg: '#f5f3ff', color: '#7c3aed' },
+  { label: 'Home & Living', value: 'Home & Living', icon: Coffee, bg: '#ecfdf5', color: '#0c831f' },
+  { label: 'Sports', value: 'Sports', icon: Dumbbell, bg: '#fff7ed', color: '#ea580c' },
+  { label: 'Beauty', value: 'Beauty', icon: Sparkles, bg: '#fef2f2', color: '#e11d48' },
+  { label: 'Books', value: 'Books', icon: BookOpen, bg: '#f0fdfa', color: '#0d9488' },
 ];
 
-const HERO_SLIDES = [
-  {
-    eyebrow: 'NareshPrajapati Great Festival Sale',
-    title: 'Blockbuster Deals on Electronics & Audio — Up to 40% Off',
-    subtitle:
-      'Shop top-rated wireless headphones, smartwatches, and mechanical keyboards with FREE Express Delivery.',
-    bg: 'linear-gradient(115deg, #0f172a 0%, #1e3a8a 52%, #0284c7 100%)',
-    ctaText: 'Shop Electronics Deals',
-    category: 'Electronics',
-  },
-  {
-    eyebrow: 'Flipkart-Style Big Savings Days',
-    title: 'Trending Sneakers, Watches & Lifestyle Picks',
-    subtitle:
-      'Upgrade your wardrobe from verified NareshPrajapati sellers with instant Razorpay checkout.',
-    bg: 'linear-gradient(115deg, #1e1b4b 0%, #4f46e5 55%, #ec4899 100%)',
-    ctaText: 'Explore Fashion',
-    category: 'Fashion',
-  },
-  {
-    eyebrow: 'NareshPrajapati Seller Central',
-    title: 'Sell to Shoppers Across India in Minutes',
-    subtitle:
-      'Register as a Sales Person, upload product photos directly to Cloudinary, and manage your orders live.',
-    bg: 'linear-gradient(115deg, #064e3b 0%, #047857 55%, #0d9488 100%)',
-    ctaText: 'Browse All Products',
-    category: 'All',
-  },
+const FEATURED_BRANDS = [
+  { name: 'AudioNova', tag: 'Up to 40% Off', category: 'Electronics', code: 'AN', bg: '#eff6ff', color: '#1d4ed8' },
+  { name: 'AeroStride', tag: 'New Sneakers Drop', category: 'Fashion', code: 'AS', bg: '#fdf2f8', color: '#be185d' },
+  { name: 'ChronoLux', tag: 'Premium Watches', category: 'Accessories', code: 'CL', bg: '#fff9e6', color: '#b45309' },
+  { name: 'Botanica Pure', tag: 'Clean Skincare', category: 'Beauty', code: 'BP', bg: '#edf9ef', color: '#0c831f' },
 ];
 
 const HomePage = () => {
-  const { user, isAuthenticated } = useAuth();
+  const { user } = useAuth();
   const { addToCart } = useStore();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -91,9 +70,9 @@ const HomePage = () => {
   const category = searchParams.get('category') || 'All';
 
   const [products, setProducts] = useState([]);
+  const [allCatalog, setAllCatalog] = useState([]);
   const [categories, setCategories] = useState(DEFAULT_CATEGORIES);
   const [loading, setLoading] = useState(true);
-  const [slideIdx, setSlideIdx] = useState(0);
   const [quickViewProduct, setQuickViewProduct] = useState(null);
 
   const [minPrice, setMinPrice] = useState('');
@@ -101,21 +80,13 @@ const HomePage = () => {
   const [minRating, setMinRating] = useState(0);
   const [inStockOnly, setInStockOnly] = useState(false);
   const [sort, setSort] = useState('newest');
-
-  const [secondsLeft, setSecondsLeft] = useState(4 * 3600 + 23 * 60 + 45);
-
-  useEffect(() => {
-    const slideTimer = setInterval(() => {
-      setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 5500);
-    return () => clearInterval(slideTimer);
-  }, []);
+  const [secondsLeft, setSecondsLeft] = useState(4 * 3600 + 22 * 60 + 15);
 
   useEffect(() => {
-    const dealTimer = setInterval(() => {
+    const timer = setInterval(() => {
       setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 4 * 3600));
     }, 1000);
-    return () => clearInterval(dealTimer);
+    return () => clearInterval(timer);
   }, []);
 
   const formatCountdown = (totalSec) => {
@@ -125,15 +96,19 @@ const HomePage = () => {
     return `${hrs}h : ${mins}m : ${secs}s`;
   };
 
-  const fetchCategories = useCallback(async () => {
+  const fetchCategoriesAndAll = useCallback(async () => {
     try {
-      const { data } = await api.get('/products/categories');
+      const [catRes, allRes] = await Promise.all([
+        api.get('/products/categories'),
+        api.get('/products', { params: { limit: 24 } }),
+      ]);
       const merged = Array.from(
-        new Set(['All', ...DEFAULT_CATEGORIES.slice(1), ...(data.categories || [])])
+        new Set(['All', ...DEFAULT_CATEGORIES.slice(1), ...(catRes.data.categories || [])])
       );
       setCategories(merged);
+      setAllCatalog(allRes.data.products || []);
     } catch (error) {
-      // Fallback to default categories
+      // Fallback gracefully
     }
   }, []);
 
@@ -156,8 +131,8 @@ const HomePage = () => {
   }, [keyword, category, minPrice, maxPrice, sort]);
 
   useEffect(() => {
-    fetchCategories();
-  }, [fetchCategories]);
+    fetchCategoriesAndAll();
+  }, [fetchCategoriesAndAll]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -187,6 +162,7 @@ const HomePage = () => {
       await api.delete(`/products/${productId}`);
       toast.success('Product deleted');
       fetchProducts();
+      fetchCategoriesAndAll();
     } catch (error) {
       toast.error(error.response?.data?.message || 'Delete failed');
     }
@@ -208,257 +184,234 @@ const HomePage = () => {
     return true;
   });
 
-  const dealProducts = products.slice(0, 5);
   const canAddProduct =
     user?.role === 'admin' || user?.role === 'salesperson';
-  const currentSlide = HERO_SLIDES[slideIdx];
   const isDefaultBrowse =
     !keyword && category === 'All' && !minPrice && !maxPrice;
 
+  const sourcePool = allCatalog.length > 0 ? allCatalog : products;
+  const flashDeals = [...sourcePool]
+    .sort((a, b) => {
+      const discA = ((a.originalPrice || a.price * 1.2) - a.price) / (a.originalPrice || a.price * 1.2);
+      const discB = ((b.originalPrice || b.price * 1.2) - b.price) / (b.originalPrice || b.price * 1.2);
+      return discB - discA;
+    })
+    .slice(0, 5);
+  const trendingProducts = [...sourcePool]
+    .sort((a, b) => (b.numReviews || 0) - (a.numReviews || 0))
+    .slice(0, 5);
+  const recommendedProducts = [...sourcePool]
+    .sort((a, b) => (b.rating || 4.5) - (a.rating || 4.5))
+    .slice(0, 5);
+
   return (
     <div>
-      {/* 1. Flipkart-Style Visual Category Strip */}
-      <section className="fk-category-strip">
-        {CATEGORY_TILES.map((tile) => {
-          const IconComponent = tile.icon;
-          const active = category === tile.value;
-          return (
-            <button
-              key={tile.label}
-              type="button"
-              className={`fk-cat-tile ${active ? 'active' : ''}`}
-              onClick={() => updateParam('category', tile.value)}
-            >
-              <div className="fk-cat-icon-circle">
-                <IconComponent size={23} />
-              </div>
-              <span className="fk-cat-label">{tile.label}</span>
-            </button>
-          );
-        })}
-      </section>
-
-      {/* 2. Amazon-Style Hero Carousel + Overlapping 4-Card Showcase */}
+      {/* 1. Hero Section (Blinkit Yellow/Green + Shopsy Deals) */}
       {isDefaultBrowse && (
-        <section className="hero-section-wrap">
-          <div className="hero-carousel" style={{ background: currentSlide.bg }}>
-            <div className="hero-slide">
-              <div>
-                <span className="hero-eyebrow">
-                  <Zap size={13} />
-                  {currentSlide.eyebrow}
-                </span>
-                <h1>{currentSlide.title}</h1>
-                <p>{currentSlide.subtitle}</p>
-                <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-                  <button
-                    type="button"
-                    className="btn btn-amz-yellow"
-                    onClick={() => updateParam('category', currentSlide.category)}
+        <>
+          <section className="bk-hero-grid">
+            <div
+              className="bk-hero-banner"
+              style={{
+                background:
+                  'linear-gradient(125deg, #0c831f 0%, #16a34a 52%, #f8cb46 135%)',
+                color: '#ffffff',
+              }}
+            >
+              <span className="bk-hero-pill">
+                <Zap size={13} fill="#0c831f" color="#0c831f" />
+                EXPRESS DISPATCH IN 15 MINS
+              </span>
+              <h1>Smart Shopping, Fresh Deals &amp; Instant Checkout</h1>
+              <p>
+                Discover trending Electronics, Fashion, Home &amp; Beauty
+                favorites at Shopsy-style value prices with Blinkit-speed
+                convenience on NareshPrajapati.
+              </p>
+              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="btn btn-yellow"
+                  onClick={() =>
+                    document
+                      .getElementById('catalog-section')
+                      ?.scrollIntoView({ behavior: 'smooth' })
+                  }
+                >
+                  Shop Deals Now
+                  <ArrowRight size={16} />
+                </button>
+                {canAddProduct && (
+                  <Link
+                    to="/products/new"
+                    className="btn"
+                    style={{
+                      background: 'rgba(255,255,255,0.18)',
+                      color: '#fff',
+                      border: '1px solid rgba(255,255,255,0.4)',
+                    }}
                   >
-                    {currentSlide.ctaText}
-                  </button>
-                  {canAddProduct && (
-                    <Link
-                      to="/products/new"
-                      className="btn"
-                      style={{
-                        background: 'rgba(255,255,255,0.16)',
-                        color: '#fff',
-                        border: '1px solid rgba(255,255,255,0.35)',
-                        borderRadius: 999,
-                      }}
-                    >
-                      <PlusCircle size={16} />
-                      List New Product
-                    </Link>
-                  )}
-                </div>
+                    <PlusCircle size={16} />
+                    Add Product
+                  </Link>
+                )}
               </div>
             </div>
 
-            <button
-              type="button"
-              className="hero-nav-btn prev"
-              aria-label="Previous banner"
-              onClick={() =>
-                setSlideIdx((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)
-              }
-            >
-              <ChevronLeft size={24} />
-            </button>
-            <button
-              type="button"
-              className="hero-nav-btn next"
-              aria-label="Next banner"
-              onClick={() => setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length)}
-            >
-              <ChevronRight size={24} />
-            </button>
-          </div>
-
-          <div className="amz-quad-grid">
-            <div className="amz-quad-card">
-              <h3>Up to 40% off | Electronics &amp; Tech</h3>
-              <div className="amz-mini-2x2">
-                <div
-                  className="amz-mini-tile"
-                  onClick={() => updateParam('category', 'Electronics')}
-                >
-                  <img
-                    src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=400&q=75"
-                    alt="Headphones"
-                  />
-                  <span>Studio Headphones</span>
-                </div>
-                <div
-                  className="amz-mini-tile"
-                  onClick={() => updateParam('category', 'Electronics')}
-                >
-                  <img
-                    src="https://images.unsplash.com/photo-1579586337278-3befd40fd17a?auto=format&fit=crop&w=400&q=75"
-                    alt="Smartwatch"
-                  />
-                  <span>AMOLED Smartwatches</span>
-                </div>
-              </div>
-              <button
-                type="button"
-                className="amz-card-link"
-                style={{ background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer' }}
+            <div className="bk-hero-side-cards">
+              <div
+                className="bk-side-promo"
+                style={{
+                  background: 'linear-gradient(135deg, #fff9e6 0%, #fde68a 100%)',
+                  border: '1px solid #fcd34d',
+                }}
                 onClick={() => updateParam('category', 'Electronics')}
               >
-                See all electronics deals
-              </button>
-            </div>
-
-            <div className="amz-quad-card">
-              <h3>Trending Styles | Fashion &amp; Watches</h3>
-              <div className="amz-mini-2x2">
-                <div
-                  className="amz-mini-tile"
-                  onClick={() => updateParam('category', 'Fashion')}
-                >
-                  <img
-                    src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=400&q=75"
-                    alt="Sneakers"
-                  />
-                  <span>Running Sneakers</span>
+                <div>
+                  <span
+                    style={{
+                      fontSize: '0.7rem',
+                      fontWeight: 800,
+                      color: '#92400e',
+                      textTransform: 'uppercase',
+                    }}
+                  >
+                    Tech &amp; Audio Fest
+                  </span>
+                  <h3 style={{ fontSize: '1.1rem', fontWeight: 800, margin: '4px 0' }}>
+                    Up to 40% Off Gadgets
+                  </h3>
+                  <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0c831f' }}>
+                    Shop Electronics &rarr;
+                  </span>
                 </div>
-                <div
-                  className="amz-mini-tile"
-                  onClick={() => updateParam('category', 'Accessories')}
-                >
-                  <img
-                    src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=400&q=75"
-                    alt="Watches"
-                  />
-                  <span>Classic Watches</span>
-                </div>
+                <Laptop size={44} color="#b45309" strokeWidth={1.6} />
               </div>
-              <button
-                type="button"
-                className="amz-card-link"
-                style={{ background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer' }}
+
+              <div
+                className="bk-side-promo"
+                style={{
+                  background: 'linear-gradient(135deg, #fdf2f8 0%, #fbcfe8 100%)',
+                  border: '1px solid #f9a8d4',
+                }}
                 onClick={() => updateParam('category', 'Fashion')}
               >
-                Explore fashion store
-              </button>
-            </div>
-
-            <div className="amz-quad-card">
-              <h3>Best of Home, Sports &amp; Beauty</h3>
-              <div className="amz-mini-2x2">
-                <div
-                  className="amz-mini-tile"
-                  onClick={() => updateParam('category', 'Home & Living')}
-                >
-                  <img
-                    src="https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=400&q=75"
-                    alt="Coffee"
-                  />
-                  <span>Home &amp; Coffee</span>
+                <div>
+                  <span
+                    style={{
+                      fontSize: '0.7rem',
+                      fontWeight: 800,
+                      color: '#9d174d',
+                      textTransform: 'uppercase',
+                    }}
+                  >
+                    Shopsy Style Drop
+                  </span>
+                  <h3 style={{ fontSize: '1.1rem', fontWeight: 800, margin: '4px 0' }}>
+                    Sneakers &amp; Fashion
+                  </h3>
+                  <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#be185d' }}>
+                    Explore Styles &rarr;
+                  </span>
                 </div>
-                <div
-                  className="amz-mini-tile"
-                  onClick={() => updateParam('category', 'Beauty')}
-                >
-                  <img
-                    src="https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=400&q=75"
-                    alt="Beauty"
-                  />
-                  <span>Skincare Essentials</span>
+                <Shirt size={44} color="#be185d" strokeWidth={1.6} />
+              </div>
+            </div>
+          </section>
+
+          {/* 2. Promotional Discount Trio Banners */}
+          <section className="promo-trio-grid">
+            <div
+              className="promo-trio-card"
+              style={{ background: 'linear-gradient(135deg, #edf9ef, #dcfce7)' }}
+              onClick={() => applyPricePreset('', '1500')}
+            >
+              <div>
+                <div style={{ fontSize: '0.74rem', fontWeight: 800, color: '#0c831f' }}>
+                  BUDGET STEALS
+                </div>
+                <div style={{ fontSize: '1.05rem', fontWeight: 800 }}>
+                  Top Picks Under ₹1,500
                 </div>
               </div>
-              <button
-                type="button"
-                className="amz-card-link"
-                style={{ background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer' }}
-                onClick={() => updateParam('category', 'Home & Living')}
-              >
-                Shop everyday essentials
-              </button>
+              <Tag size={28} color="#0c831f" />
             </div>
 
-            <div className="amz-quad-card">
-              {isAuthenticated ? (
-                <>
-                  <h3>Welcome back, {user.name.split(' ')[0]}!</h3>
-                  <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-                    Signed in as <strong>{user.role.toUpperCase()}</strong> on
-                    NareshPrajapati.in. Jump straight to your workspace:
-                  </p>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    <Link to="/orders" className="btn btn-amz-yellow btn-sm">
-                      View Your Orders
-                    </Link>
-                    {user.role === 'admin' && (
-                      <Link to="/admin/dashboard" className="btn btn-primary btn-sm">
-                        Open Admin Panel
-                      </Link>
-                    )}
-                    {user.role === 'salesperson' && (
-                      <Link to="/seller/dashboard" className="btn btn-primary btn-sm">
-                        Open Seller Hub
-                      </Link>
-                    )}
-                    {user.role === 'user' && (
-                      <Link to="/cart" className="btn btn-secondary btn-sm">
-                        Go to Shopping Cart
-                      </Link>
-                    )}
-                  </div>
-                </>
-              ) : (
-                <>
-                  <h3>Sign in for the best experience</h3>
-                  <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-                    Unlock Wishlist, persistent Cart, Order Tracking, and
-                    Razorpay Checkout.
-                  </p>
-                  <Link to="/login" className="btn btn-amz-yellow">
-                    Sign in securely
-                  </Link>
-                  <Link to="/register" className="amz-card-link">
-                    New customer? Create an account
-                  </Link>
-                </>
-              )}
+            <div
+              className="promo-trio-card"
+              style={{ background: 'linear-gradient(135deg, #f5f3ff, #ede9fe)' }}
+              onClick={() => updateParam('category', 'Accessories')}
+            >
+              <div>
+                <div style={{ fontSize: '0.74rem', fontWeight: 800, color: '#7c3aed' }}>
+                  ACCESSORY EDIT
+                </div>
+                <div style={{ fontSize: '1.05rem', fontWeight: 800 }}>
+                  Watches &amp; Travel Backpacks
+                </div>
+              </div>
+              <Watch size={28} color="#7c3aed" />
             </div>
-          </div>
-        </section>
+
+            <div
+              className="promo-trio-card"
+              style={{ background: 'linear-gradient(135deg, #fffbeb, #fef3c7)' }}
+              onClick={() => updateParam('category', 'Beauty')}
+            >
+              <div>
+                <div style={{ fontSize: '0.74rem', fontWeight: 800, color: '#b45309' }}>
+                  SELF-CARE &amp; HOME
+                </div>
+                <div style={{ fontSize: '1.05rem', fontWeight: 800 }}>
+                  Beauty &amp; Living Essentials
+                </div>
+              </div>
+              <Sparkles size={28} color="#d97706" />
+            </div>
+          </section>
+        </>
       )}
 
-      {/* 3. Flipkart-Style Deals of the Day Strip */}
-      {isDefaultBrowse && dealProducts.length > 0 && (
-        <section className="fk-deals-box">
-          <div className="fk-deals-header">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
-              <h2 style={{ fontSize: '1.15rem', fontWeight: 800 }}>
-                Deals of the Day
+      {/* 3. Category Section */}
+      <section>
+        <div className="section-header-row">
+          <h2 className="section-title">Shop by Category</h2>
+        </div>
+        <div className="bk-category-grid">
+          {CATEGORY_TILES.map((tile) => {
+            const IconComp = tile.icon;
+            const active = category === tile.value;
+            return (
+              <button
+                key={tile.label}
+                type="button"
+                className={`bk-cat-card ${active ? 'active' : ''}`}
+                onClick={() => updateParam('category', tile.value)}
+              >
+                <div
+                  className="bk-cat-icon-box"
+                  style={{ background: tile.bg, color: tile.color }}
+                >
+                  <IconComp size={24} />
+                </div>
+                <span className="bk-cat-title">{tile.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 4. Flash Deals Section */}
+      {isDefaultBrowse && flashDeals.length > 0 && (
+        <section className="flash-deals-panel">
+          <div className="section-header-row">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+              <h2 className="section-title">
+                <Flame size={20} color="#f43f5e" />
+                Flash Deals
               </h2>
               <span className="deal-timer-pill">
-                <Clock size={14} />
+                <Clock size={13} />
                 Ends in {formatCountdown(secondsLeft)}
               </span>
             </div>
@@ -467,39 +420,49 @@ const HomePage = () => {
               className="btn btn-primary btn-sm"
               onClick={() => applyPricePreset('', '3500')}
             >
-              View All Deals
+              Grab All Deals
             </button>
           </div>
 
-          <div className="fk-deals-scroller">
-            {dealProducts.map((p) => {
-              const mrp = p.originalPrice || Math.round(p.price * 1.2);
-              const off = Math.max(10, Math.round(((mrp - p.price) / mrp) * 100));
-              return (
-                <Link
-                  key={p._id}
-                  to={`/products/${p._id}`}
-                  className="fk-deal-mini"
-                >
-                  <img src={p.image} alt={p.name} loading="lazy" />
-                  <span style={{ fontWeight: 700, fontSize: '0.84rem', lineHeight: 1.3 }}>
-                    {p.name.length > 36 ? `${p.name.slice(0, 36)}...` : p.name}
-                  </span>
-                  <span style={{ color: 'var(--fk-green)', fontWeight: 800, fontSize: '0.82rem' }}>
-                    Min. {off}% Off
-                  </span>
-                  <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                    From ₹{Number(p.price).toLocaleString('en-IN')}
-                  </span>
-                </Link>
-              );
-            })}
+          <div className="shelf-grid">
+            {flashDeals.map((product) => (
+              <ProductCard
+                key={`deal-${product._id}`}
+                product={product}
+                onQuickView={setQuickViewProduct}
+              />
+            ))}
           </div>
         </section>
       )}
 
-      {/* 4. Flipkart/Amazon Left Sidebar + Dense Product Grid */}
-      <div className="catalog-layout">
+      {/* 5. Trending & Best-Selling Products */}
+      {isDefaultBrowse && trendingProducts.length > 0 && (
+        <section style={{ marginBottom: 24 }}>
+          <div className="section-header-row">
+            <h2 className="section-title">
+              <TrendingUp size={20} color="#0c831f" />
+              Trending &amp; Best-Selling Products
+            </h2>
+            <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+              Most loved by NareshPrajapati shoppers
+            </span>
+          </div>
+
+          <div className="shelf-grid">
+            {trendingProducts.map((product) => (
+              <ProductCard
+                key={`trend-${product._id}`}
+                product={product}
+                onQuickView={setQuickViewProduct}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 6. Full Catalog with Shopsy Clean Filter Sidebar */}
+      <section id="catalog-section" className="catalog-layout">
         <aside className="card filter-sidebar">
           <div
             style={{
@@ -507,7 +470,7 @@ const HomePage = () => {
               justifyContent: 'space-between',
               alignItems: 'center',
               paddingBottom: 10,
-              borderBottom: '1px solid var(--border-light)',
+              borderBottom: '1px solid var(--border)',
             }}
           >
             <span
@@ -528,18 +491,18 @@ const HomePage = () => {
               style={{
                 border: 'none',
                 background: 'transparent',
-                color: 'var(--fk-blue)',
+                color: 'var(--blinkit-green)',
                 fontSize: '0.78rem',
-                fontWeight: 700,
+                fontWeight: 800,
                 cursor: 'pointer',
               }}
             >
-              CLEAR ALL
+              RESET
             </button>
           </div>
 
           <div>
-            <div className="filter-section-title">Department</div>
+            <div className="filter-section-title">Category</div>
             <div className="category-list">
               {categories.map((cat) => (
                 <button
@@ -555,7 +518,7 @@ const HomePage = () => {
           </div>
 
           <div>
-            <div className="filter-section-title">Customer Ratings</div>
+            <div className="filter-section-title">Customer Rating</div>
             <div className="category-list">
               <button
                 type="button"
@@ -575,7 +538,7 @@ const HomePage = () => {
           </div>
 
           <div>
-            <div className="filter-section-title">Price</div>
+            <div className="filter-section-title">Price Range (₹)</div>
             <div className="category-list" style={{ marginBottom: 8 }}>
               <button
                 type="button"
@@ -596,7 +559,7 @@ const HomePage = () => {
                 className={`category-item-btn ${minPrice === '3500' && maxPrice === '' ? 'active' : ''}`}
                 onClick={() => applyPricePreset('3500', '')}
               >
-                Over ₹3,500
+                Above ₹3,500
               </button>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
@@ -604,7 +567,7 @@ const HomePage = () => {
                 type="number"
                 min="0"
                 className="form-input"
-                placeholder="Min ₹"
+                placeholder="Min"
                 value={minPrice}
                 onChange={(e) => setMinPrice(e.target.value)}
               />
@@ -612,7 +575,7 @@ const HomePage = () => {
                 type="number"
                 min="0"
                 className="form-input"
-                placeholder="Max ₹"
+                placeholder="Max"
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(e.target.value)}
               />
@@ -624,7 +587,7 @@ const HomePage = () => {
               display: 'flex',
               alignItems: 'center',
               gap: 8,
-              fontSize: '0.85rem',
+              fontSize: '0.84rem',
               fontWeight: 600,
               cursor: 'pointer',
             }}
@@ -634,7 +597,7 @@ const HomePage = () => {
               checked={inStockOnly}
               onChange={(e) => setInStockOnly(e.target.checked)}
             />
-            Exclude Out of Stock
+            In Stock Only
           </label>
 
           <button
@@ -643,14 +606,15 @@ const HomePage = () => {
             onClick={resetFilters}
           >
             <RotateCcw size={14} />
-            Reset Filters
+            Clear All Filters
           </button>
         </aside>
 
         <div>
-          <div className="fk-sort-bar">
-            <div style={{ fontSize: '0.88rem' }}>
-              Showing <strong>{displayedProducts.length}</strong> results
+          <div className="sort-toolbar">
+            <div style={{ fontSize: '0.9rem' }}>
+              Explore Catalog &mdash;{' '}
+              <strong>{displayedProducts.length}</strong> product(s)
               {category !== 'All' && (
                 <>
                   {' '}
@@ -660,46 +624,44 @@ const HomePage = () => {
               {keyword && (
                 <>
                   {' '}
-                  for &ldquo;<strong>{keyword}</strong>&rdquo;
+                  matching &ldquo;<strong>{keyword}</strong>&rdquo;
                 </>
               )}
             </div>
 
-            <div className="fk-sort-tabs">
-              <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text)' }}>
-                Sort By
-              </span>
+            <div className="sort-tabs">
               <button
                 type="button"
-                className={`fk-sort-tab ${sort === 'newest' ? 'active' : ''}`}
+                className={`sort-tab-btn ${sort === 'newest' ? 'active' : ''}`}
                 onClick={() => setSort('newest')}
               >
-                Newest First
+                Newest
               </button>
               <button
                 type="button"
-                className={`fk-sort-tab ${sort === 'price_asc' ? 'active' : ''}`}
+                className={`sort-tab-btn ${sort === 'price_asc' ? 'active' : ''}`}
                 onClick={() => setSort('price_asc')}
               >
-                Price -- Low to High
+                Price: Low to High
               </button>
               <button
                 type="button"
-                className={`fk-sort-tab ${sort === 'price_desc' ? 'active' : ''}`}
+                className={`sort-tab-btn ${sort === 'price_desc' ? 'active' : ''}`}
                 onClick={() => setSort('price_desc')}
               >
-                Price -- High to Low
+                Price: High to Low
               </button>
             </div>
           </div>
 
           {loading ? (
-            <LoadingSpinner text="Loading NareshPrajapati.in catalog..." />
+            <LoadingSpinner text="Loading NareshPrajapati products..." />
           ) : displayedProducts.length === 0 ? (
             <div className="card empty-state">
               <h3>No matching products found</h3>
               <p>
-                Try clearing some filters or searching with a different keyword.
+                Try adjusting your search keyword, category, or price range
+                filters.
               </p>
               <button className="btn btn-primary" onClick={resetFilters}>
                 Show All Products
@@ -718,7 +680,72 @@ const HomePage = () => {
             </div>
           )}
         </div>
-      </div>
+      </section>
+
+      {/* 7. Recommended Products Section */}
+      {isDefaultBrowse && recommendedProducts.length > 0 && (
+        <section style={{ marginBottom: 26 }}>
+          <div className="section-header-row">
+            <h2 className="section-title">
+              <ThumbsUp size={20} color="#7c3aed" />
+              Recommended For You
+            </h2>
+            <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+              Highest rated picks across categories
+            </span>
+          </div>
+
+          <div className="shelf-grid">
+            {recommendedProducts.map((product) => (
+              <ProductCard
+                key={`rec-${product._id}`}
+                product={product}
+                onQuickView={setQuickViewProduct}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 8. Featured Brands & Promotional Offers */}
+      {isDefaultBrowse && (
+        <section>
+          <div className="section-header-row">
+            <h2 className="section-title">
+              <Award size={20} color="#eab308" />
+              Featured Brands &amp; Partner Offers
+            </h2>
+          </div>
+
+          <div className="brands-grid">
+            {FEATURED_BRANDS.map((brand) => (
+              <div
+                key={brand.name}
+                className="brand-showcase-card"
+                onClick={() => updateParam('category', brand.category)}
+              >
+                <div
+                  className="brand-monogram"
+                  style={{ background: brand.bg, color: brand.color }}
+                >
+                  {brand.code}
+                </div>
+                <div>
+                  <div style={{ fontWeight: 800, fontSize: '0.96rem' }}>
+                    {brand.name}
+                  </div>
+                  <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--blinkit-green)' }}>
+                    {brand.tag}
+                  </div>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                    Shop {brand.category} &rarr;
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Quick View Modal */}
       {quickViewProduct && (
@@ -749,7 +776,10 @@ const HomePage = () => {
               <X size={17} />
             </button>
 
-            <div className="two-col-layout" style={{ gridTemplateColumns: '1fr 1.2fr' }}>
+            <div
+              className="two-col-layout"
+              style={{ gridTemplateColumns: '1fr 1.2fr' }}
+            >
               <img
                 src={quickViewProduct.image}
                 alt={quickViewProduct.name}
@@ -757,19 +787,14 @@ const HomePage = () => {
                   width: '100%',
                   height: 280,
                   objectFit: 'cover',
-                  borderRadius: 8,
-                  border: '1px solid var(--border-light)',
+                  borderRadius: 12,
+                  border: '1px solid var(--border)',
                 }}
               />
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                  <span className="product-brand">
-                    {quickViewProduct.brand || quickViewProduct.category}
-                  </span>
-                  <span className="np-assured">
-                    <ShieldCheck size={11} /> NP Assured
-                  </span>
-                </div>
+                <span className="product-brand">
+                  {quickViewProduct.brand || quickViewProduct.category}
+                </span>
                 <h2 style={{ fontSize: '1.25rem', fontWeight: 800 }}>
                   {quickViewProduct.name}
                 </h2>
@@ -782,7 +807,7 @@ const HomePage = () => {
                     ({quickViewProduct.numReviews ?? 24} ratings)
                   </span>
                 </div>
-                <div className="price-row">
+                <div>
                   <span className="product-price" style={{ fontSize: '1.45rem' }}>
                     ₹{Number(quickViewProduct.price).toLocaleString('en-IN')}
                   </span>
@@ -794,14 +819,27 @@ const HomePage = () => {
                     ).toLocaleString('en-IN')}
                   </span>
                 </div>
-                <p style={{ fontSize: '0.86rem', color: 'var(--text-muted)', lineHeight: 1.55 }}>
+                <p
+                  style={{
+                    fontSize: '0.86rem',
+                    color: 'var(--text-muted)',
+                    lineHeight: 1.55,
+                  }}
+                >
                   {quickViewProduct.description}
                 </p>
 
-                <div style={{ display: 'flex', gap: 10, marginTop: 8, flexWrap: 'wrap' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    gap: 10,
+                    marginTop: 8,
+                    flexWrap: 'wrap',
+                  }}
+                >
                   <button
                     type="button"
-                    className="btn btn-amz-yellow"
+                    className="btn btn-primary"
                     style={{ flex: 1 }}
                     disabled={quickViewProduct.stock < 1}
                     onClick={async () => {
@@ -814,7 +852,7 @@ const HomePage = () => {
                   </button>
                   <button
                     type="button"
-                    className="btn btn-amz-buy"
+                    className="btn btn-yellow"
                     style={{ flex: 1 }}
                     disabled={quickViewProduct.stock < 1}
                     onClick={async () => {
@@ -832,8 +870,12 @@ const HomePage = () => {
 
                 <Link
                   to={`/products/${quickViewProduct._id}`}
-                  className="amz-card-link"
-                  style={{ marginTop: 4 }}
+                  style={{
+                    color: 'var(--blinkit-green)',
+                    fontWeight: 700,
+                    fontSize: '0.84rem',
+                    marginTop: 4,
+                  }}
                 >
                   View full product details &rarr;
                 </Link>

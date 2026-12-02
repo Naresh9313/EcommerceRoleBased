@@ -267,7 +267,7 @@ const CheckoutPage = () => {
 
           <button
             type="submit"
-            className="btn btn-accent"
+            className="btn btn-primary"
             disabled={processing}
             style={{ marginTop: 8, padding: '12px 18px', fontSize: '0.96rem' }}
           >

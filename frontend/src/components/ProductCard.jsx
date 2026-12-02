@@ -1,20 +1,18 @@
 import { Link } from 'react-router-dom';
-import {
-  Heart,
-  ShoppingCart,
-  Edit,
-  Trash2,
-  Star,
-  ShieldCheck,
-  Eye,
-} from 'lucide-react';
+import { Heart, Edit, Trash2, Star, Clock, Eye } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { useAuth } from '../context/AuthContext';
 
 const ProductCard = ({ product, onDelete, onQuickView }) => {
-  const { addToCart, toggleWishlist, isInWishlist } = useStore();
+  const { cart, addToCart, updateCartQuantity, toggleWishlist, isInWishlist } =
+    useStore();
   const { user } = useAuth();
   const wishlisted = isInWishlist(product._id);
+
+  const cartEntry = cart.items.find(
+    (item) => item.product?._id === product._id
+  );
+  const qtyInCart = cartEntry ? cartEntry.quantity : 0;
 
   const canModify =
     user &&
@@ -36,9 +34,16 @@ const ProductCard = ({ product, onDelete, onQuickView }) => {
         <Link to={`/products/${product._id}`}>
           <img src={product.image} alt={product.name} loading="lazy" />
         </Link>
+
         {discountPct > 0 && (
           <span className="discount-badge">{discountPct}% OFF</span>
         )}
+
+        <span className="eta-badge">
+          <Clock size={11} color="#0c831f" />
+          15 MINS
+        </span>
+
         <button
           className="wishlist-float-btn"
           onClick={() => toggleWishlist(product._id)}
@@ -47,8 +52,8 @@ const ProductCard = ({ product, onDelete, onQuickView }) => {
         >
           <Heart
             size={16}
-            fill={wishlisted ? '#ef4444' : 'none'}
-            color={wishlisted ? '#ef4444' : '#334155'}
+            fill={wishlisted ? '#f43f5e' : 'none'}
+            color={wishlisted ? '#f43f5e' : '#4b5563'}
           />
         </button>
 
@@ -58,7 +63,7 @@ const ProductCard = ({ product, onDelete, onQuickView }) => {
             className="quick-view-pill"
             onClick={() => onQuickView(product)}
           >
-            <Eye size={13} />
+            <Eye size={12} />
             Quick View
           </button>
         )}
@@ -76,9 +81,14 @@ const ProductCard = ({ product, onDelete, onQuickView }) => {
           <span className="product-brand">
             {product.brand || product.category}
           </span>
-          <span className="np-assured">
-            <ShieldCheck size={11} />
-            NP Assured
+          <span
+            style={{
+              fontSize: '0.68rem',
+              fontWeight: 700,
+              color: product.stock > 0 ? 'var(--blinkit-green)' : 'var(--danger)',
+            }}
+          >
+            {product.stock > 0 ? `${product.stock} left` : 'Out of Stock'}
           </span>
         </div>
 
@@ -94,62 +104,76 @@ const ProductCard = ({ product, onDelete, onQuickView }) => {
           <span className="rating-count">({reviews})</span>
         </div>
 
-        <div className="price-row">
-          <span className="product-price">
-            ₹{Number(product.price).toLocaleString('en-IN')}
-          </span>
-          <span className="product-mrp">
-            ₹{Number(mrp).toLocaleString('en-IN')}
-          </span>
-          {discountPct > 0 && (
-            <span className="product-off-text">{discountPct}% off</span>
-          )}
-        </div>
-
-        <div className="delivery-hint">
-          {product.stock > 0 ? (
-            <>
-              FREE delivery <strong>by Tomorrow</strong>
-            </>
-          ) : (
-            <span style={{ color: 'var(--danger)', fontWeight: 700 }}>
-              Currently out of stock
+        <div className="price-action-row">
+          <div>
+            <span className="product-price">
+              ₹{Number(product.price).toLocaleString('en-IN')}
             </span>
-          )}
-        </div>
+            <span className="product-mrp">
+              ₹{Number(mrp).toLocaleString('en-IN')}
+            </span>
+          </div>
 
-        <div className="product-actions">
-          <button
-            className="btn btn-amz-yellow btn-sm"
-            style={{ flex: 1 }}
-            disabled={product.stock < 1}
-            onClick={() => addToCart(product._id, 1)}
-          >
-            <ShoppingCart size={14} />
-            {product.stock > 0 ? 'Add to Cart' : 'Unavailable'}
-          </button>
-
-          {canModify && (
-            <>
-              <Link
-                to={`/products/edit/${product._id}`}
-                className="btn btn-secondary btn-sm"
-                title="Edit Product"
+          {qtyInCart > 0 ? (
+            <div className="bk-qty-stepper">
+              <button
+                type="button"
+                aria-label="Decrease quantity"
+                onClick={() => updateCartQuantity(product._id, qtyInCart - 1)}
               >
-                <Edit size={14} />
-              </Link>
-              {onDelete && (
-                <button
-                  className="btn btn-danger btn-sm"
-                  onClick={() => onDelete(product._id)}
-                  title="Delete Product"
-                >
-                  <Trash2 size={14} />
-                </button>
-              )}
-            </>
+                -
+              </button>
+              <span>{qtyInCart}</span>
+              <button
+                type="button"
+                aria-label="Increase quantity"
+                onClick={() => updateCartQuantity(product._id, qtyInCart + 1)}
+              >
+                +
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="bk-add-btn"
+              disabled={product.stock < 1}
+              onClick={() => addToCart(product._id, 1)}
+            >
+              {product.stock > 0 ? 'ADD' : 'SOLD'}
+            </button>
           )}
         </div>
+
+        {canModify && (
+          <div
+            style={{
+              display: 'flex',
+              gap: 6,
+              marginTop: 6,
+              paddingTop: 6,
+              borderTop: '1px solid #f1f5f9',
+            }}
+          >
+            <Link
+              to={`/products/edit/${product._id}`}
+              className="btn btn-secondary btn-sm"
+              style={{ flex: 1 }}
+              title="Edit Product"
+            >
+              <Edit size={13} />
+              Edit
+            </Link>
+            {onDelete && (
+              <button
+                className="btn btn-danger btn-sm"
+                onClick={() => onDelete(product._id)}
+                title="Delete Product"
+              >
+                <Trash2 size={13} />
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

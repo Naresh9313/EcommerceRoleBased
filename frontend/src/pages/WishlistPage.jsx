@@ -42,7 +42,7 @@ const WishlistPage = () => {
           <Heart size={42} color="#94a3b8" style={{ margin: '0 auto 12px' }} />
           <h3>Your wishlist is empty</h3>
           <p>Tap the heart icon on any product to save it here.</p>
-          <Link to="/" className="btn btn-amz-yellow">
+          <Link to="/" className="btn btn-primary">
             Explore Products
           </Link>
         </div>
@@ -72,7 +72,7 @@ const WishlistPage = () => {
                 </div>
                 <div className="product-actions">
                   <button
-                    className="btn btn-amz-yellow btn-sm"
+                    className="btn btn-primary btn-sm"
                     style={{ flex: 1 }}
                     disabled={product.stock < 1}
                     onClick={() => moveToCart(product._id)}

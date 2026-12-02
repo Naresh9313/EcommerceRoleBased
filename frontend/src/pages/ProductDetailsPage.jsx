@@ -250,7 +250,7 @@ const ProductDetailsPage = () => {
           </div>
 
           <button
-            className="btn btn-amz-yellow"
+            className="btn btn-primary"
             style={{ width: '100%', padding: '11px 16px' }}
             disabled={product.stock < 1}
             onClick={() => addToCart(product._id, quantity)}
@@ -260,7 +260,7 @@ const ProductDetailsPage = () => {
           </button>
 
           <button
-            className="btn btn-amz-buy"
+            className="btn btn-yellow"
             style={{ width: '100%', padding: '11px 16px' }}
             disabled={product.stock < 1}
             onClick={handleBuyNow}

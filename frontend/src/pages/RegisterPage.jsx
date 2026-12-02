@@ -137,7 +137,7 @@ const RegisterPage = () => {
 
           <button
             type="submit"
-            className="btn btn-accent"
+            className="btn btn-primary"
             disabled={submitting}
           >
             <UserPlus size={17} />

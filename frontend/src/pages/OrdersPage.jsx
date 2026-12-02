@@ -46,7 +46,7 @@ const OrdersPage = () => {
             purchases.
           </p>
         </div>
-        <Link to="/" className="btn btn-amz-yellow btn-sm">
+        <Link to="/" className="btn btn-primary btn-sm">
           Continue Shopping
         </Link>
       </div>

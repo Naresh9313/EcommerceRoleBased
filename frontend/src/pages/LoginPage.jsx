@@ -133,7 +133,7 @@ const LoginPage = () => {
           </Link>
         </p>
 
-        <div className="demo-box">
+        {/* <div className="demo-box">
           <p style={{ fontSize: '0.78rem', fontWeight: 700, marginBottom: 8 }}>
             Quick Fill Demo Accounts (Password: Password@123)
           </p>
@@ -160,7 +160,7 @@ const LoginPage = () => {
               Customer
             </button>
           </div>
-        </div>
+        </div> */}
       </div>
     </div>
   );

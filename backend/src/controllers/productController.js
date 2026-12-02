@@ -123,7 +123,7 @@ const getProductById = async (req, res, next) => {
 
 const createProduct = async (req, res, next) => {
   try {
-    const { name, description, price, category, stock } = req.body;
+    const { name, description, price, originalPrice, brand, category, stock } = req.body;
 
     if (!name || !description || price === undefined || !category) {
       return res.status(400).json({
@@ -140,11 +140,18 @@ const createProduct = async (req, res, next) => {
     }
 
     const uploadResult = await uploadToCloudinary(req.file.buffer);
+    const numericPrice = Number(price);
+    const numericOriginalPrice =
+      originalPrice !== undefined && originalPrice !== ''
+        ? Number(originalPrice)
+        : Math.round(numericPrice * 1.2);
 
     const product = await Product.create({
       name,
       description,
-      price: Number(price),
+      price: numericPrice,
+      originalPrice: numericOriginalPrice,
+      brand: brand || 'NareshPrajapati Partner',
       category,
       stock: stock !== undefined ? Number(stock) : 10,
       image: uploadResult.url,
@@ -184,11 +191,15 @@ const updateProduct = async (req, res, next) => {
       });
     }
 
-    const { name, description, price, category, stock } = req.body;
+    const { name, description, price, originalPrice, brand, category, stock } = req.body;
 
     if (name !== undefined) product.name = name;
     if (description !== undefined) product.description = description;
     if (price !== undefined) product.price = Number(price);
+    if (originalPrice !== undefined && originalPrice !== '') {
+      product.originalPrice = Number(originalPrice);
+    }
+    if (brand !== undefined) product.brand = brand;
     if (category !== undefined) product.category = category;
     if (stock !== undefined) product.stock = Number(stock);
 

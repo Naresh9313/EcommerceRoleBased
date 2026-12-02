@@ -5,7 +5,7 @@ const getWishlist = async (req, res, next) => {
   try {
     let wishlist = await Wishlist.findOne({ user: req.user._id }).populate(
       'products',
-      'name price image category stock seller'
+      'name price originalPrice brand rating numReviews image category stock seller'
     );
 
     if (!wishlist) {
@@ -62,7 +62,7 @@ const toggleWishlist = async (req, res, next) => {
     await wishlist.save();
     await wishlist.populate(
       'products',
-      'name price image category stock seller'
+      'name price originalPrice brand rating numReviews image category stock seller'
     );
 
     res.status(200).json({
@@ -93,7 +93,7 @@ const removeFromWishlist = async (req, res, next) => {
     await wishlist.save();
     await wishlist.populate(
       'products',
-      'name price image category stock seller'
+      'name price originalPrice brand rating numReviews image category stock seller'
     );
 
     res.status(200).json({

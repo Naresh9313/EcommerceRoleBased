@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { CreditCard, ShieldCheck } from 'lucide-react';
+import { CreditCard, ShieldCheck, Check } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
@@ -44,7 +44,7 @@ const CheckoutPage = () => {
         key: data.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID,
         amount: data.order.amount,
         currency: data.order.currency,
-        name: 'ShopRole E-Commerce',
+        name: 'NareshPrajapati',
         description: `Order for ${cart.totalItems} item(s)`,
         order_id: data.order.id,
         prefill: {
@@ -53,7 +53,7 @@ const CheckoutPage = () => {
           contact: shippingAddress.phone,
         },
         theme: {
-          color: '#4f46e5',
+          color: '#2563eb',
         },
         handler: async (response) => {
           try {
@@ -103,7 +103,7 @@ const CheckoutPage = () => {
     return (
       <div className="card empty-state">
         <h3>Nothing to checkout</h3>
-        <p>Your cart is currently empty.</p>
+        <p>Your NareshPrajapati cart is currently empty.</p>
         <Link to="/" className="btn btn-primary">
           Return to Shop
         </Link>
@@ -113,8 +113,27 @@ const CheckoutPage = () => {
 
   return (
     <div>
-      <h1 style={{ fontSize: '1.6rem', fontWeight: 800, marginBottom: 20 }}>
-        Razorpay Checkout (Test Mode)
+      <div className="stepper">
+        <div className="step-item done">
+          <span className="step-num">
+            <Check size={14} />
+          </span>
+          <span>Shopping Cart</span>
+        </div>
+        <div className="step-line" />
+        <div className="step-item active">
+          <span className="step-num">2</span>
+          <span>Shipping &amp; Razorpay</span>
+        </div>
+        <div className="step-line" />
+        <div className="step-item">
+          <span className="step-num">3</span>
+          <span>Order Confirmed</span>
+        </div>
+      </div>
+
+      <h1 style={{ fontSize: '1.55rem', fontWeight: 800, marginBottom: 20 }}>
+        Secure Checkout (Razorpay Test Mode)
       </h1>
 
       <div className="two-col-layout">
@@ -128,8 +147,8 @@ const CheckoutPage = () => {
             gap: 16,
           }}
         >
-          <h2 style={{ fontSize: '1.15rem', fontWeight: 700 }}>
-            Shipping Address
+          <h2 style={{ fontSize: '1.12rem', fontWeight: 700 }}>
+            1. Delivery Address
           </h2>
 
           <div className="form-group">
@@ -248,9 +267,9 @@ const CheckoutPage = () => {
 
           <button
             type="submit"
-            className="btn btn-primary"
+            className="btn btn-accent"
             disabled={processing}
-            style={{ marginTop: 8 }}
+            style={{ marginTop: 8, padding: '12px 18px', fontSize: '0.96rem' }}
           >
             <CreditCard size={18} />
             {processing
@@ -267,15 +286,15 @@ const CheckoutPage = () => {
               color: 'var(--text-muted)',
             }}
           >
-            <ShieldCheck size={16} color="#059669" />
+            <ShieldCheck size={16} color="#16a34a" />
             Payment signature is cryptographically verified on the backend
             before saving your order.
           </p>
         </form>
 
         <div className="card" style={{ padding: 22 }}>
-          <h2 style={{ fontSize: '1.15rem', fontWeight: 700, marginBottom: 14 }}>
-            Items in Order ({cart.totalItems})
+          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: 14 }}>
+            Order Summary ({cart.totalItems})
           </h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {cart.items.map(({ product, quantity }) => (

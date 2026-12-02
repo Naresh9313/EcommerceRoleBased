@@ -1,4 +1,4 @@
-# ShopRole — Role-Based E-Commerce Platform
+# NareshPrajapati — Role-Based E-Commerce Platform
 
 A complete full-stack, role-based e-commerce web application built with **React.js (JavaScript)**, **Node.js**, **Express.js**, and **MongoDB**, featuring **Cloudinary** image uploads and **Razorpay (Test Mode)** checkout.
 

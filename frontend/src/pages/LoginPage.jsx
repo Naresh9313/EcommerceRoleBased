@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { LogIn } from 'lucide-react';
+import { LogIn, ShoppingBag, ShieldCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 
@@ -37,90 +37,129 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="card auth-wrapper">
-      <h1 className="auth-title">Sign In</h1>
-      <p className="auth-subtitle">
-        Access your account to shop, sell, or manage the platform.
-      </p>
-
-      <form
-        onSubmit={handleSubmit}
-        style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
-      >
-        <div className="form-group">
-          <label className="form-label">Email Address</label>
-          <input
-            type="email"
-            className="form-input"
-            required
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
+    <div className="card auth-split">
+      <div className="auth-banner">
+        <div>
+          <div className="brand" style={{ marginBottom: 20 }}>
+            <div className="brand-logo-box">
+              <ShoppingBag size={20} strokeWidth={2.5} />
+            </div>
+            <div className="brand-text-wrap">
+              <span className="brand-name">NareshPrajapati</span>
+              <span className="brand-tag">Official Store</span>
+            </div>
+          </div>
+          <h2 style={{ fontSize: '1.55rem', fontWeight: 800, marginBottom: 10 }}>
+            Looks like you&apos;re back!
+          </h2>
+          <p style={{ color: '#cbd5e1', fontSize: '0.92rem', lineHeight: 1.6 }}>
+            Sign in to access your Orders, Wishlist, Cart, Seller Hub, or Admin
+            Control Panel on NareshPrajapati.
+          </p>
         </div>
 
-        <div className="form-group">
-          <label className="form-label">Password</label>
-          <input
-            type="password"
-            className="form-input"
-            required
-            placeholder="••••••••"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </div>
-
-        <button
-          type="submit"
-          className="btn btn-primary"
-          disabled={submitting}
+        <div
+          style={{
+            marginTop: 28,
+            padding: 14,
+            borderRadius: 10,
+            background: 'rgba(255,255,255,0.08)',
+            fontSize: '0.82rem',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+          }}
         >
-          <LogIn size={17} />
-          {submitting ? 'Signing in...' : 'Sign In'}
-        </button>
-      </form>
+          <ShieldCheck size={20} color="#fbbf24" />
+          <span>Role-based security &amp; encrypted JWT sessions.</span>
+        </div>
+      </div>
 
-      <p
-        style={{
-          marginTop: 16,
-          fontSize: '0.88rem',
-          color: 'var(--text-muted)',
-          textAlign: 'center',
-        }}
-      >
-        Don&apos;t have an account?{' '}
-        <Link to="/register" style={{ color: 'var(--primary)', fontWeight: 600 }}>
-          Create Account
-        </Link>
-      </p>
-
-      <div className="demo-box">
-        <p style={{ fontSize: '0.8rem', fontWeight: 700, marginBottom: 8 }}>
-          Quick Fill Seeded Demo Credentials (Password: Password@123)
+      <div className="auth-form-panel">
+        <h1 className="auth-title">Sign In</h1>
+        <p className="auth-subtitle">
+          Enter your credentials to continue to NareshPrajapati.
         </p>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+
+        <form
+          onSubmit={handleSubmit}
+          style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
+        >
+          <div className="form-group">
+            <label className="form-label">Email Address</label>
+            <input
+              type="email"
+              className="form-input"
+              required
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">Password</label>
+            <input
+              type="password"
+              className="form-input"
+              required
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </div>
+
           <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => fillDemoCredentials('admin@example.com')}
+            type="submit"
+            className="btn btn-primary"
+            disabled={submitting}
           >
-            Admin
+            <LogIn size={17} />
+            {submitting ? 'Signing in...' : 'Sign In'}
           </button>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => fillDemoCredentials('sales@example.com')}
-          >
-            Sales Person
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => fillDemoCredentials('user@example.com')}
-          >
-            User
-          </button>
+        </form>
+
+        <p
+          style={{
+            marginTop: 16,
+            fontSize: '0.88rem',
+            color: 'var(--text-muted)',
+            textAlign: 'center',
+          }}
+        >
+          New to NareshPrajapati?{' '}
+          <Link to="/register" style={{ color: 'var(--primary)', fontWeight: 700 }}>
+            Create an Account
+          </Link>
+        </p>
+
+        <div className="demo-box">
+          <p style={{ fontSize: '0.78rem', fontWeight: 700, marginBottom: 8 }}>
+            Quick Fill Demo Accounts (Password: Password@123)
+          </p>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => fillDemoCredentials('admin@example.com')}
+            >
+              Admin
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => fillDemoCredentials('sales@example.com')}
+            >
+              Sales Person
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => fillDemoCredentials('user@example.com')}
+            >
+              Customer
+            </button>
+          </div>
         </div>
       </div>
     </div>

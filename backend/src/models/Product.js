@@ -17,6 +17,26 @@ const productSchema = new mongoose.Schema(
       required: [true, 'Product price is required'],
       min: [0, 'Price cannot be negative'],
     },
+    originalPrice: {
+      type: Number,
+      min: [0, 'Original price cannot be negative'],
+    },
+    brand: {
+      type: String,
+      trim: true,
+      default: 'NareshPrajapati Originals',
+    },
+    rating: {
+      type: Number,
+      min: 0,
+      max: 5,
+      default: 4.5,
+    },
+    numReviews: {
+      type: Number,
+      min: 0,
+      default: 24,
+    },
     category: {
       type: String,
       required: [true, 'Product category is required'],

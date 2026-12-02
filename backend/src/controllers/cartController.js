@@ -23,7 +23,7 @@ const getCart = async (req, res, next) => {
   try {
     let cart = await Cart.findOne({ user: req.user._id }).populate(
       'items.product',
-      'name price image category stock seller'
+      'name price originalPrice brand image category stock seller'
     );
 
     if (!cart) {
@@ -97,7 +97,7 @@ const addToCart = async (req, res, next) => {
     await cart.save();
     await cart.populate(
       'items.product',
-      'name price image category stock seller'
+      'name price originalPrice brand image category stock seller'
     );
 
     res.status(200).json({
@@ -160,7 +160,7 @@ const updateCartItem = async (req, res, next) => {
     await cart.save();
     await cart.populate(
       'items.product',
-      'name price image category stock seller'
+      'name price originalPrice brand image category stock seller'
     );
 
     res.status(200).json({
@@ -191,7 +191,7 @@ const removeFromCart = async (req, res, next) => {
     await cart.save();
     await cart.populate(
       'items.product',
-      'name price image category stock seller'
+      'name price originalPrice brand image category stock seller'
     );
 
     res.status(200).json({

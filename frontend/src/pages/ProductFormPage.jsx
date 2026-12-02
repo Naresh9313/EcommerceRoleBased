@@ -23,8 +23,10 @@ const ProductFormPage = () => {
 
   const [formData, setFormData] = useState({
     name: '',
+    brand: '',
     description: '',
     price: '',
+    originalPrice: '',
     category: 'Electronics',
     stock: '10',
   });
@@ -41,8 +43,10 @@ const ProductFormPage = () => {
         const p = data.product;
         setFormData({
           name: p.name,
+          brand: p.brand || '',
           description: p.description,
           price: String(p.price),
+          originalPrice: p.originalPrice ? String(p.originalPrice) : '',
           category: p.category,
           stock: String(p.stock),
         });
@@ -76,8 +80,12 @@ const ProductFormPage = () => {
     try {
       const payload = new FormData();
       payload.append('name', formData.name);
+      if (formData.brand) payload.append('brand', formData.brand);
       payload.append('description', formData.description);
       payload.append('price', formData.price);
+      if (formData.originalPrice) {
+        payload.append('originalPrice', formData.originalPrice);
+      }
       payload.append('category', formData.category);
       payload.append('stock', formData.stock);
       if (imageFile) {
@@ -93,7 +101,7 @@ const ProductFormPage = () => {
         await api.post('/products', payload, {
           headers: { 'Content-Type': 'multipart/form-data' },
         });
-        toast.success('Product created & image uploaded to Cloudinary!');
+        toast.success('Product published to NareshPrajapati!');
       }
 
       navigate('/seller/dashboard');
@@ -109,7 +117,7 @@ const ProductFormPage = () => {
   if (loading) return <LoadingSpinner text="Loading product..." />;
 
   return (
-    <div style={{ maxWidth: 680, margin: '0 auto' }}>
+    <div style={{ maxWidth: 720, margin: '0 auto' }}>
       <Link
         to="/seller/dashboard"
         className="btn btn-secondary btn-sm"
@@ -121,29 +129,44 @@ const ProductFormPage = () => {
 
       <div className="card" style={{ padding: 28 }}>
         <h1 style={{ fontSize: '1.5rem', fontWeight: 800, marginBottom: 6 }}>
-          {isEdit ? 'Edit Product' : 'Add New Product'}
+          {isEdit ? 'Edit Product' : 'List New Product on NareshPrajapati'}
         </h1>
         <p style={{ color: 'var(--text-muted)', marginBottom: 20, fontSize: '0.9rem' }}>
-          Images are uploaded directly to Cloudinary and only the secure URL is
-          stored in MongoDB.
+          Images are streamed directly to Cloudinary and only the secure URL is
+          saved in MongoDB.
         </p>
 
         <form
           onSubmit={handleSubmit}
           style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
         >
-          <div className="form-group">
-            <label className="form-label">Product Name</label>
-            <input
-              type="text"
-              className="form-input"
-              required
-              placeholder="e.g. Wireless Noise-Cancelling Headphones"
-              value={formData.name}
-              onChange={(e) =>
-                setFormData({ ...formData, name: e.target.value })
-              }
-            />
+          <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: 12 }}>
+            <div className="form-group">
+              <label className="form-label">Product Title</label>
+              <input
+                type="text"
+                className="form-input"
+                required
+                placeholder="e.g. Wireless Noise-Cancelling Headphones"
+                value={formData.name}
+                onChange={(e) =>
+                  setFormData({ ...formData, name: e.target.value })
+                }
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Brand Name (Optional)</label>
+              <input
+                type="text"
+                className="form-input"
+                placeholder="e.g. AudioNova"
+                value={formData.brand}
+                onChange={(e) =>
+                  setFormData({ ...formData, brand: e.target.value })
+                }
+              />
+            </div>
           </div>
 
           <div className="form-group">
@@ -163,12 +186,12 @@ const ProductFormPage = () => {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: '1fr 1fr 1fr',
+              gridTemplateColumns: '1fr 1fr 1fr 1fr',
               gap: 12,
             }}
           >
             <div className="form-group">
-              <label className="form-label">Price (₹)</label>
+              <label className="form-label">Selling Price (₹)</label>
               <input
                 type="number"
                 min="1"
@@ -178,6 +201,21 @@ const ProductFormPage = () => {
                 value={formData.price}
                 onChange={(e) =>
                   setFormData({ ...formData, price: e.target.value })
+                }
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">MRP (Optional)</label>
+              <input
+                type="number"
+                min="1"
+                step="0.01"
+                className="form-input"
+                placeholder="Auto"
+                value={formData.originalPrice}
+                onChange={(e) =>
+                  setFormData({ ...formData, originalPrice: e.target.value })
                 }
               />
             </div>
@@ -230,7 +268,7 @@ const ProductFormPage = () => {
             >
               <UploadCloud
                 size={28}
-                color="#4f46e5"
+                color="#2563eb"
                 style={{ margin: '0 auto 8px' }}
               />
               <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>
@@ -256,7 +294,7 @@ const ProductFormPage = () => {
                   width: '100%',
                   objectFit: 'contain',
                   borderRadius: 8,
-                  background: '#f1f5f9',
+                  background: '#f8fafc',
                 }}
               />
             )}

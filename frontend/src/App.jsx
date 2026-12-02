@@ -4,6 +4,8 @@ import { AuthProvider } from './context/AuthContext';
 import { StoreProvider } from './context/StoreContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import CartDrawer from './components/CartDrawer';
+import MobileBottomNav from './components/MobileBottomNav';
 import ProtectedRoute from './components/ProtectedRoute';
 
 import HomePage from './pages/HomePage';
@@ -102,6 +104,8 @@ const AppLayout = () => {
         </Routes>
       </main>
       {!isDashboardRoute && <Footer />}
+      <CartDrawer />
+      {!isDashboardRoute && <MobileBottomNav />}
       <Toaster position="top-right" />
     </div>
   );

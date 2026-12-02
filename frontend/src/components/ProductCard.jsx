@@ -1,18 +1,27 @@
 import { Link } from 'react-router-dom';
-import { Heart, Edit, Trash2, Star, Clock, Eye } from 'lucide-react';
+import {
+  Heart,
+  ShoppingCart,
+  Edit,
+  Trash2,
+  Star,
+  Eye,
+} from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { useAuth } from '../context/AuthContext';
 
-const ProductCard = ({ product, onDelete, onQuickView }) => {
-  const { cart, addToCart, updateCartQuantity, toggleWishlist, isInWishlist } =
-    useStore();
+const getProductBadge = (product) => {
+  const reviews = product.numReviews ?? 0;
+  const rating = product.rating ?? 4.5;
+  if (reviews >= 250) return { label: 'Bestseller', cls: 'bestseller' };
+  if (rating >= 4.6) return { label: 'Trending', cls: 'trending' };
+  return { label: 'New Arrival', cls: 'new-arrival' };
+};
+
+const ProductCard = ({ product, viewMode = 'grid', onDelete, onQuickView }) => {
+  const { addToCart, toggleWishlist, isInWishlist } = useStore();
   const { user } = useAuth();
   const wishlisted = isInWishlist(product._id);
-
-  const cartEntry = cart.items.find(
-    (item) => item.product?._id === product._id
-  );
-  const qtyInCart = cartEntry ? cartEntry.quantity : 0;
 
   const canModify =
     user &&
@@ -27,22 +36,18 @@ const ProductCard = ({ product, onDelete, onQuickView }) => {
   const discountPct = Math.round(((mrp - product.price) / mrp) * 100);
   const rating = product.rating ? Number(product.rating).toFixed(1) : '4.5';
   const reviews = product.numReviews ?? 24;
+  const badge = getProductBadge(product);
 
   return (
-    <div className="card product-card">
+    <div
+      className={`card product-card ${viewMode === 'list' ? 'list-mode' : ''}`}
+    >
       <div className="product-image-wrap">
         <Link to={`/products/${product._id}`}>
           <img src={product.image} alt={product.name} loading="lazy" />
         </Link>
 
-        {discountPct > 0 && (
-          <span className="discount-badge">{discountPct}% OFF</span>
-        )}
-
-        <span className="eta-badge">
-          <Clock size={11} color="#0c831f" />
-          15 MINS
-        </span>
+        <span className={`product-tag-badge ${badge.cls}`}>{badge.label}</span>
 
         <button
           className="wishlist-float-btn"
@@ -52,8 +57,8 @@ const ProductCard = ({ product, onDelete, onQuickView }) => {
         >
           <Heart
             size={16}
-            fill={wishlisted ? '#f43f5e' : 'none'}
-            color={wishlisted ? '#f43f5e' : '#4b5563'}
+            fill={wishlisted ? '#e11d48' : 'none'}
+            color={wishlisted ? '#e11d48' : '#475569'}
           />
         </button>
 
@@ -63,7 +68,7 @@ const ProductCard = ({ product, onDelete, onQuickView }) => {
             className="quick-view-pill"
             onClick={() => onQuickView(product)}
           >
-            <Eye size={12} />
+            <Eye size={13} />
             Quick View
           </button>
         )}
@@ -82,13 +87,11 @@ const ProductCard = ({ product, onDelete, onQuickView }) => {
             {product.brand || product.category}
           </span>
           <span
-            style={{
-              fontSize: '0.68rem',
-              fontWeight: 700,
-              color: product.stock > 0 ? 'var(--blinkit-green)' : 'var(--danger)',
-            }}
+            className={`status-badge ${
+              product.stock > 0 ? 'in-stock' : 'out-of-stock'
+            }`}
           >
-            {product.stock > 0 ? `${product.stock} left` : 'Out of Stock'}
+            {product.stock > 0 ? `${product.stock} in stock` : 'Out of Stock'}
           </span>
         </div>
 
@@ -96,84 +99,72 @@ const ProductCard = ({ product, onDelete, onQuickView }) => {
           {product.name}
         </Link>
 
+        {viewMode === 'list' && (
+          <p
+            style={{
+              fontSize: '0.82rem',
+              color: 'var(--text-muted)',
+              lineHeight: 1.5,
+              margin: '2px 0',
+            }}
+          >
+            {product.description}
+          </p>
+        )}
+
         <div className="rating-row">
           <span className="rating-pill">
             {rating}
             <Star size={10} fill="#fff" strokeWidth={0} />
           </span>
-          <span className="rating-count">({reviews})</span>
+          <span className="rating-count">({reviews} reviews)</span>
         </div>
 
-        <div className="price-action-row">
-          <div>
-            <span className="product-price">
-              ₹{Number(product.price).toLocaleString('en-IN')}
-            </span>
-            <span className="product-mrp">
-              ₹{Number(mrp).toLocaleString('en-IN')}
-            </span>
-          </div>
-
-          {qtyInCart > 0 ? (
-            <div className="bk-qty-stepper">
-              <button
-                type="button"
-                aria-label="Decrease quantity"
-                onClick={() => updateCartQuantity(product._id, qtyInCart - 1)}
-              >
-                -
-              </button>
-              <span>{qtyInCart}</span>
-              <button
-                type="button"
-                aria-label="Increase quantity"
-                onClick={() => updateCartQuantity(product._id, qtyInCart + 1)}
-              >
-                +
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              className="bk-add-btn"
-              disabled={product.stock < 1}
-              onClick={() => addToCart(product._id, 1)}
-            >
-              {product.stock > 0 ? 'ADD' : 'SOLD'}
-            </button>
+        <div className="price-row">
+          <span className="product-price">
+            ₹{Number(product.price).toLocaleString('en-IN')}
+          </span>
+          <span className="product-mrp">
+            ₹{Number(mrp).toLocaleString('en-IN')}
+          </span>
+          {discountPct > 0 && (
+            <span className="product-off-text">{discountPct}% off</span>
           )}
         </div>
 
-        {canModify && (
-          <div
-            style={{
-              display: 'flex',
-              gap: 6,
-              marginTop: 6,
-              paddingTop: 6,
-              borderTop: '1px solid #f1f5f9',
-            }}
+        <div className="product-actions">
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            style={{ flex: 1 }}
+            disabled={product.stock < 1}
+            onClick={() => addToCart(product._id, 1, true)}
           >
-            <Link
-              to={`/products/edit/${product._id}`}
-              className="btn btn-secondary btn-sm"
-              style={{ flex: 1 }}
-              title="Edit Product"
-            >
-              <Edit size={13} />
-              Edit
-            </Link>
-            {onDelete && (
-              <button
-                className="btn btn-danger btn-sm"
-                onClick={() => onDelete(product._id)}
-                title="Delete Product"
+            <ShoppingCart size={14} />
+            {product.stock > 0 ? 'Add to Cart' : 'Unavailable'}
+          </button>
+
+          {canModify && (
+            <>
+              <Link
+                to={`/products/edit/${product._id}`}
+                className="btn btn-secondary btn-sm"
+                title="Edit Product"
               >
-                <Trash2 size={13} />
-              </button>
-            )}
-          </div>
-        )}
+                <Edit size={14} />
+              </Link>
+              {onDelete && (
+                <button
+                  className="btn btn-danger btn-sm"
+                  onClick={() => onDelete(product._id)}
+                  title="Delete Product"
+                >
+                  <Trash2 size={14} />
+                </button>
+              )}
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -1,15 +1,32 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
 import toast from 'react-hot-toast';
 import api from '../api/axios';
 import { useAuth } from './AuthContext';
 
 const StoreContext = createContext(null);
 
+const RECENT_STORAGE_KEY = 'np_recently_viewed';
+
 export const StoreProvider = ({ children }) => {
   const { isAuthenticated } = useAuth();
   const [cart, setCart] = useState({ items: [], totalItems: 0, subtotal: 0 });
   const [wishlist, setWishlist] = useState([]);
   const [storeLoading, setStoreLoading] = useState(false);
+  const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
+  const [recentlyViewed, setRecentlyViewed] = useState(() => {
+    try {
+      const saved = localStorage.getItem(RECENT_STORAGE_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
 
   const refreshStore = useCallback(async () => {
     if (!isAuthenticated) {
@@ -36,15 +53,30 @@ export const StoreProvider = ({ children }) => {
     refreshStore();
   }, [refreshStore]);
 
-  const addToCart = async (productId, quantity = 1) => {
+  const trackRecentlyViewed = useCallback((product) => {
+    if (!product || !product._id) return;
+    setRecentlyViewed((prev) => {
+      const filtered = prev.filter((item) => item._id !== product._id);
+      const updated = [product, ...filtered].slice(0, 6);
+      try {
+        localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(updated));
+      } catch {
+        // Ignore storage quota issues
+      }
+      return updated;
+    });
+  }, []);
+
+  const addToCart = async (productId, quantity = 1, openDrawer = false) => {
     if (!isAuthenticated) {
-      toast.error('Please login to add items to your cart.');
+      toast.error('Please sign in to add items to your cart.');
       return false;
     }
     try {
       const { data } = await api.post('/cart', { productId, quantity });
       setCart(data.cart);
-      toast.success('Added to cart');
+      toast.success('Added to your bag');
+      if (openDrawer) setCartDrawerOpen(true);
       return true;
     } catch (error) {
       toast.error(error.response?.data?.message || 'Could not add to cart');
@@ -82,7 +114,7 @@ export const StoreProvider = ({ children }) => {
 
   const toggleWishlist = async (productId) => {
     if (!isAuthenticated) {
-      toast.error('Please login to save items to your wishlist.');
+      toast.error('Please sign in to save items to your wishlist.');
       return;
     }
     try {
@@ -103,6 +135,10 @@ export const StoreProvider = ({ children }) => {
         cart,
         wishlist,
         storeLoading,
+        cartDrawerOpen,
+        setCartDrawerOpen,
+        recentlyViewed,
+        trackRecentlyViewed,
         refreshStore,
         addToCart,
         updateCartQuantity,
